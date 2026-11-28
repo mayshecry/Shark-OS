@@ -7,3 +7,5 @@ Changed allocation lifetimes: terminal scrollback/capture state is allocated per
 Measured using the v12 RAM-test protocol (configured guest RAM minus allocator-free RAM after 10 seconds, no apps open): BIOS/1024x768 NemoWM in a 128 MiB VM was 33.67 MiB versus 36.05 MiB in v12. UEFI/1920x1080 JawsWM on solid slate in a 192 MiB VM was 44.44 MiB versus 46.82 MiB. A full-screen 1080p wallpaper costs 8,100 KiB extra while displayed; the guest memstat test recovered all 8,100 KiB after choosing a solid.
 
 Reproduce with `make -j2 all test-desktop-memory`, `MEM_STEADY=1 python3 tests/qemu_memory.py --bios-ram 128`, `python3 tests/qemu_wmprefer.py --efi-ram 192`, and `python3 tests/qemu_warm_memory.py --efi-ram 192`. The latter checks actual SVG color pixels in two browser sessions, then measures the wallpaper cache release. The install test verifies every byte written and boots disk-only at 48 MiB BIOS.
+
+Also added a small preformance fix.
