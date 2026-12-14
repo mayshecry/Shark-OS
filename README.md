@@ -226,13 +226,3 @@ For Realtek gigabit Ethernet, RTL8821CE detection and the hardware test procedur
 Server images: see [CLI installation](docs/SERVER-INSTALL.md).
 
 V8: `make -j2 all server server32` produces three compact bootable ISOs and `.iso.xz` downloads. See [AHCI support and tests](docs/DISK-DETECTION.md).
-
-Desktop v9: [settings, optional apps, Explorer and clipboard](docs/DESKTOP-V9.md).
-
-Desktop v10: [selection shortcuts and live video settings](docs/SELECTION-VIDEO.md).
-
-Desktop v11: [NemoWM, JawsWM and the paged Settings panel](docs/WINDOW-MANAGERS.md).
-
-Desktop v12: [measured RAM use, minimum VM specs and reproducible tests](docs/MEMORY-V12.md).
-
-Desktop v12.1: [on-demand caches and JawsWM wallpapers](docs/PATCH-12.1.md).
