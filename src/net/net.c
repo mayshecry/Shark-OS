@@ -878,6 +878,7 @@ void net_poll(void) {
     else if (e1000_present) e1000_poll();
     else return;
     net_vnic_poll();
+    net_tcp_server_reap();
     dhcp_tick();
 }
 
@@ -1664,6 +1665,11 @@ static uint32_t tcp_rx_rd = 0;
 #define TCP_SERVER_CONNECTIONS 8
 #define TCP_SERVER_LISTENERS 8
 #define TCP_SERVER_RX_SIZE 16384
+#define TCP_SERVER_SYN_TIMEOUT_MS   4000u
+#define TCP_SERVER_IDLE_TIMEOUT_MS  30000u
+#define TCP_SERVER_SEND_TIMEOUT_MS  8000u
+#define TCP_SERVER_KEEPALIVE_MS     3000u
+#define TCP_SERVER_KEEPALIVE_TRIES  3
 #define TCP_SERVER_MSS 1200
 #define TCP_SERVER_SEND_BURST 65535
 
@@ -1681,6 +1687,11 @@ typedef struct {
     uint32_t send_acked;
     uint32_t recv_seq;
     uint16_t peer_window;
+    uint32_t last_rx;
+    uint32_t last_tx;
+    uint8_t  retries;
+    uint8_t  keepalive;
+    uint8_t  busy;
     uint8_t rx[TCP_SERVER_RX_SIZE];
     uint32_t rx_len;
     uint32_t rx_rd;
@@ -1841,6 +1852,7 @@ static void tcp_server_emit(tcp_server_conn_t* c, uint32_t seq, uint8_t flags, c
     if (dlen) memcpy(tcp + tcp_header_length, data, dlen);
     uint16_t tc = tcp_csum(ip, tcp, tcp_header_length + dlen);
     tcp[16] = (uint8_t)(tc >> 8); tcp[17] = (uint8_t)tc;
+    c->last_tx = uptime_ticks;
     net_send_raw(pkt, off + 20 + tcp_header_length + dlen);
 }
 
@@ -1862,6 +1874,62 @@ static uint16_t tcp_server_mss_from_options(const uint8_t* tcp, uint32_t header_
     return 536u;
 }
 
+static void tcp_server_reap(tcp_server_conn_t* c, int send_reset) {
+    if (c->state) {
+        if (send_reset) {
+            if (c->state == 2) tcp_server_emit(c, c->send_seq, 0x14, NULL, 0);
+            else tcp_server_emit(c, c->recv_seq, 0x14, NULL, 0);
+        } else if (c->state == 2 && !c->local_closed) {
+            tcp_server_emit(c, c->send_seq, 0x11, NULL, 0);
+            c->send_seq++;
+        }
+    }
+    memset(c, 0, sizeof(*c));
+}
+
+void net_tcp_server_reap(void) {
+    for (int i = 0; i < TCP_SERVER_CONNECTIONS; i++) {
+        tcp_server_conn_t* c = &tcp_server_connections[i];
+        if (!c->state || c->busy) continue;
+
+        if (c->state == 1) {
+            if (uptime_ticks - c->last_rx >= TCP_SERVER_SYN_TIMEOUT_MS) memset(c, 0, sizeof(*c));
+            continue;
+        }
+
+        if (c->peer_closed) {
+            if (c->rx_rd == c->rx_len && uptime_ticks - c->last_rx >= 1000) memset(c, 0, sizeof(*c));
+            continue;
+        }
+
+        if (uptime_ticks - c->last_rx >= TCP_SERVER_IDLE_TIMEOUT_MS) {
+            tcp_server_reap(c, 1);
+            continue;
+        }
+
+        if (uptime_ticks - c->last_tx >= TCP_SERVER_KEEPALIVE_MS) {
+            if (c->retries >= TCP_SERVER_KEEPALIVE_TRIES) {
+                tcp_server_reap(c, 1);
+                continue;
+            }
+            c->retries++;
+            c->keepalive++;
+            tcp_server_emit(c, c->send_seq - 1, 0x10, NULL, 0);
+        }
+    }
+}
+
+uint32_t net_tcp_server_stale_count(uint16_t port) {
+    uint32_t n = 0;
+    for (int i = 0; i < TCP_SERVER_CONNECTIONS; i++) {
+        tcp_server_conn_t* c = &tcp_server_connections[i];
+        if (!c->state || (port && c->local_port != port)) continue;
+        if (c->state == 1) n++;
+        else if (!c->peer_closed && uptime_ticks - c->last_rx >= TCP_SERVER_IDLE_TIMEOUT_MS) n++;
+    }
+    return n;
+}
+
 static void tcp_server_on_segment(const uint8_t* payload, uint32_t len, const uint8_t* src_ip) {
     if (len < 20) return;
     uint16_t sport = (uint16_t)((payload[0] << 8) | payload[1]);
@@ -1873,12 +1941,19 @@ static void tcp_server_on_segment(const uint8_t* payload, uint32_t len, const ui
     if (hlen < 20 || hlen > len) return;
     tcp_server_conn_t* c = NULL;
     int free_slot = -1;
+    int stale_slot = -1;
     for (int i = 0; i < TCP_SERVER_CONNECTIONS; i++) {
         tcp_server_conn_t* q = &tcp_server_connections[i];
         if (q->state && q->local_port == dport && q->peer_port == sport && q->peer_ip[0] == src_ip[0] && q->peer_ip[1] == src_ip[1] && q->peer_ip[2] == src_ip[2] && q->peer_ip[3] == src_ip[3]) { c = q; break; }
         if (!q->state && free_slot < 0) free_slot = i;
+        if (q->state == 1 && stale_slot < 0 && uptime_ticks - q->last_rx >= TCP_SERVER_SYN_TIMEOUT_MS) stale_slot = i;
     }
-    if (!c && (flags & 0x02) && tcp_server_is_listening(dport) && free_slot >= 0) {
+    if (!c && (flags & 0x02) && tcp_server_is_listening(dport)) {
+        if (free_slot < 0 && stale_slot >= 0) {
+            memset(&tcp_server_connections[stale_slot], 0, sizeof(tcp_server_conn_t));
+            free_slot = stale_slot;
+        }
+        if (free_slot < 0) return;
         c = &tcp_server_connections[free_slot];
         memset(c, 0, sizeof(*c));
         memcpy(c->peer_ip, src_ip, 4);
@@ -1889,11 +1964,13 @@ static void tcp_server_on_segment(const uint8_t* payload, uint32_t len, const ui
         c->send_seq = 0x6D2B79F5u ^ uptime_ticks ^ rdtsc_lo();
         if (!c->send_seq) c->send_seq = 1;
         c->state = 1;
+        c->last_rx = c->last_tx = uptime_ticks;
         tcp_server_emit(c, c->send_seq, 0x12, NULL, 0);
         c->send_seq++;
         return;
     }
     if (!c) return;
+    c->last_rx = uptime_ticks;
     c->peer_window = (uint16_t)((payload[14] << 8) | payload[15]);
     if (flags & 0x04) { memset(c, 0, sizeof(*c)); return; }
     if (flags & 0x02) {
@@ -1909,7 +1986,11 @@ static void tcp_server_on_segment(const uint8_t* payload, uint32_t len, const ui
         return;
     }
     if (c->state != 2) return;
-    if ((flags & 0x10) && (int32_t)(ack - c->send_acked) >= 0 && (int32_t)(c->send_seq - ack) >= 0) c->send_acked = ack;
+    if (c->keepalive) { c->keepalive = 0; c->retries = 0; }
+    if ((flags & 0x10) && (int32_t)(ack - c->send_acked) >= 0 && (int32_t)(c->send_seq - ack) >= 0) {
+        c->send_acked = ack;
+        c->retries = 0;
+    }
     uint32_t dlen = len - hlen;
     if (dlen && seq == c->recv_seq) {
         if (c->rx_len + dlen > sizeof(c->rx) && c->rx_rd) {
@@ -1943,17 +2024,25 @@ int net_tcp_server_accept(uint16_t port) {
     return -1;
 }
 
+static int tcp_server_send_fail(tcp_server_conn_t* c, uint32_t done, int abort_link) {
+    if (abort_link) tcp_server_reap(c, 1);
+    c->busy = 0;
+    return done ? (int)done : -1;
+}
+
 int net_tcp_server_send(int handle, const uint8_t* data, uint32_t len) {
     if (handle < 0 || handle >= TCP_SERVER_CONNECTIONS || (!data && len)) return -1;
     tcp_server_conn_t* c = &tcp_server_connections[handle];
     if (c->state != 2 || c->local_closed) return -1;
+    c->busy = 1;
+    uint32_t started = uptime_ticks;
     uint32_t done = 0;
     while (done < len) {
-        uint32_t window_started = uptime_ticks;
         while (!c->peer_window) {
             net_poll();
-            if (!c->state) return done ? (int)done : -1;
-            if (uptime_ticks - window_started > 3000) return done ? (int)done : -1;
+            if (!c->state) return tcp_server_send_fail(c, done, 0);
+            if (uptime_ticks - started >= TCP_SERVER_SEND_TIMEOUT_MS)
+                return tcp_server_send_fail(c, done, 1);
             delay_ms(1);
         }
         uint32_t batch_length = c->peer_window;
@@ -1972,13 +2061,13 @@ int net_tcp_server_send(int handle, const uint8_t* data, uint32_t len) {
         }
         uint32_t batch_end = c->send_seq;
         uint32_t last_retry = uptime_ticks;
-        uint32_t started = uptime_ticks;
         uint32_t retries = 0;
         while ((int32_t)(c->send_acked - batch_end) < 0) {
             net_poll();
-            if (!c->state) return done ? (int)done : -1;
+            if (!c->state) return tcp_server_send_fail(c, done, 0);
             if (uptime_ticks - last_retry >= 500) {
-                if (retries++ >= 5) return done ? (int)done : -1;
+                if (retries++ >= 5 || uptime_ticks - started >= TCP_SERVER_SEND_TIMEOUT_MS)
+                    return tcp_server_send_fail(c, done, 1);
                 uint32_t offset = (uint32_t)(c->send_acked - batch_seq);
                 if (offset > sent) offset = 0;
                 while (offset < sent) {
@@ -1991,17 +2080,21 @@ int net_tcp_server_send(int handle, const uint8_t* data, uint32_t len) {
                 }
                 last_retry = uptime_ticks;
             }
-            if (uptime_ticks - started > 3000) return done ? (int)done : -1;
+            if (uptime_ticks - started >= TCP_SERVER_SEND_TIMEOUT_MS)
+                return tcp_server_send_fail(c, done, 1);
             delay_ms(1);
         }
         done += batch_length;
     }
+    c->busy = 0;
     return (int)done;
 }
 
 int net_tcp_server_recv(int handle, uint8_t* out, uint32_t max, uint32_t timeout_ms) {
     if (handle < 0 || handle >= TCP_SERVER_CONNECTIONS || !out || !max) return -1;
     tcp_server_conn_t* c = &tcp_server_connections[handle];
+    if (c->state != 2) return -1;
+    c->busy = 1;
     uint32_t start = uptime_ticks;
     for (;;) {
         net_poll();
@@ -2010,10 +2103,11 @@ int net_tcp_server_recv(int handle, uint8_t* out, uint32_t max, uint32_t timeout
             memcpy(out, c->rx + c->rx_rd, n); c->rx_rd += n;
             if (c->rx_rd == c->rx_len) c->rx_rd = c->rx_len = 0;
             tcp_server_emit(c, c->send_seq, 0x10, NULL, 0);
+            c->busy = 0;
             return (int)n;
         }
-        if (!c->state || c->peer_closed) return -1;
-        if (!timeout_ms || uptime_ticks - start >= timeout_ms) return 0;
+        if (!c->state || c->peer_closed) { c->busy = 0; return -1; }
+        if (!timeout_ms || uptime_ticks - start >= timeout_ms) { c->busy = 0; return 0; }
         delay_ms(1);
     }
 }
@@ -2890,7 +2984,31 @@ void net_cmd_wget(const char* url) {
 }
 
 void net_cmd_netstat(void) {
+    char b[24];
     net_cmd_ifconfig();
+    terminal_writestring("Listeners:");
+    int any = 0;
+    for (int i = 0; i < TCP_SERVER_LISTENERS; i++) {
+        if (!tcp_server_listeners[i]) continue;
+        terminal_writestring(" ");
+        int_to_string(tcp_server_listeners[i], b);
+        terminal_writestring(b);
+        any = 1;
+    }
+    if (!any) terminal_writestring(" none");
+    terminal_writestring("\nTCP server slots: ");
+    uint32_t used = 0;
+    for (int i = 0; i < TCP_SERVER_CONNECTIONS; i++)
+        if (tcp_server_connections[i].state) used++;
+    int_to_string(used, b);
+    terminal_writestring(b);
+    terminal_writestring(" of ");
+    int_to_string(TCP_SERVER_CONNECTIONS, b);
+    terminal_writestring(b);
+    terminal_writestring(", stale ");
+    int_to_string(net_tcp_server_stale_count(0), b);
+    terminal_writestring(b);
+    terminal_writestring("\n");
 }
 
 enum { DHCP_INIT = 0, DHCP_SELECTING, DHCP_REQUESTING, DHCP_BOUND,
