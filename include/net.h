@@ -143,6 +143,8 @@ int net_tcp_server_accept(uint16_t port);
 int net_tcp_server_send(int handle, const uint8_t* data, uint32_t len);
 int net_tcp_server_recv(int handle, uint8_t* out, uint32_t max, uint32_t timeout_ms);
 int net_tcp_server_closed(int handle);
+void net_tcp_server_reap(void);
+uint32_t net_tcp_server_stale_count(uint16_t port);
 uint32_t net_tcp_server_connection_count(uint16_t port);
 void net_tcp_server_close(int handle);
 void net_tcp_server_stop(uint16_t port);
