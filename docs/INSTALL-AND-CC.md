@@ -20,7 +20,24 @@ qemu-system-x86_64 -m 512 -boot order=c -drive file=shark-test.raw,format=raw,if
 
 The installer targets verified 512-byte logical-sector AHCI/DMA48 and legacy ATA/LBA28 disks. NVMe, USB and virtio targets are not supported. It does not resize, dual-boot, repartition a used drive or claim the unused disk tail. Installation creates a fresh system and a private data partition. It does not import the live session or upgrade an older disk. Back up anything needed and install to a new blank target. Existing FAT16 data-volume mounting still works separately. The installed OS does not include another installer payload. Lite and Legacy stay available; the live-only entry skips loading the installer into memory. Use 512 MiB or more for the live installer in QEMU.
 
-# Files, Explorer and image downloads
+## Erasing and reinstalling
+
+When the installer's blank check finds data or cannot read the old contents,
+it stops before writing. Type `erase N` at that second prompt to replace the
+partition table and operating system, or press Esc/Enter alone to cancel
+without writing. A different number cancels too.
+
+Back up first: after confirmation even an unsuccessful install may destroy
+data. This is not secure erase or hardware repair. Force applies only to the
+old-content check; the image checksum, device eligibility, capacity and
+write/read-back checks remain mandatory. The installer writes the new boot
+record last. On a larger target, forced replacement also clears and verifies
+the last sector to invalidate a possible backup GPT header; other sectors
+beyond the installation are not scrubbed. The desktop refuses an active FAT
+mount on the target and will not run from an installed session. Server CLI
+images are unchanged.
+
+## Files, Explorer and image downloads
 
 Boot the installed disk, not the ISO. The desktop skips setup and restores the saved tree. Hold **F2** and press **G** once to toggle tiling/floating. This also works on the live desktop, but live sessions do not save the setting or their working files. Explicit installer and FAT16 mount operations remain separate.
 
@@ -30,7 +47,7 @@ The working tree has up to 128 nodes, 64 children per directory, and 31-byte nam
 
 The partition has two checksummed banks: a new payload is flushed before its header is published. If the newest snapshot is damaged at boot, SharkOS tries the older one. If neither is readable it runs in RAM rather than formatting the volume. The installed boot configuration identifies the data partition for that build. Do not attach multiple installations made from the same image at once: ambiguous matches disable saving. The boot ESP is not used as a writable desktop filesystem.
 
-# Compiling inside SharkOS
+## Compiling inside SharkOS
 
 Open **Terminal** in the desktop. A fresh filesystem includes `hello.c` and the library example `square.c`. Try:
 
@@ -56,18 +73,12 @@ The compiler emits a position-independent linked image. The saved `SAP1` applica
 
 Quoted project headers and built-in `stdint.h`, `stddef.h`, `stdbool.h` and `sharkapi.h` are available. The compiler uses an 8 MiB reusable arena plus 1 MiB output buffer on demand. The launcher allocates a reusable 2 MiB image slot on first run. Programs run synchronously at kernel privilege: compile and run only trusted code. Save outputs in the working tree rather than a FAT mount. The Linux host `tools/sharkcc` and the existing plugin workflow are separate.
 
-# Building and testing
+## Building and testing
 
-On x86-64 Linux install GNU make, GCC, binutils, Python 3.8+, gzip, bzip2, tar, xorriso and mtools. TinyCC and musl sources and their license notices are included. `make -j2` builds the ISO offline. QEMU x86-64 and OVMF are only needed for the VM checks.
+On x86-64 Linux install GNU make, GCC, binutils, Python 3.8+, gzip, bzip2, tar, xorriso, mtools and Pillow (optional; PNG embedding works without it). TinyCC and musl sources and their license notices are included. `make -j2` builds the ISO offline. QEMU x86-64 and OVMF are only needed for VM checks.
 
 ```sh
 make -j2
-make test-native-cc test-native-link test-install test-framebuffer test-sharkcraft
-make test-installed-boot
-make test-vnic test-firewall test-router test-sftp sharkcc
 make -j2 server server32
+make test-sharkapi
 ```
-
-The installed-boot test uses only a temporary raw file: it boots the ISO with OVMF, rejects a wrong confirmation, installs, compares the entire written extent and untouched tail, then removes the CD, builds an object file, links and runs the Hello World app under BIOS, and runs the persisted app under UEFI without recompiling. For non-Debian OVMF paths use `python3 tests/qemu_install.py --firmware-dir DIR` with `OVMF_CODE_4M.fd` and `OVMF_VARS_4M.fd` in that directory.
-
-The test also downloads a PNG over HTTP, compares saved file bytes, reopens it in Explorer after changing firmware, verifies the saved window mode, and checks that running the live desktop leaves the attached installed disk byte-identical. It damages disposable snapshot banks to check fallback and read-only recovery.
