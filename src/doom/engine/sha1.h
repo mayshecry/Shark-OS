@@ -1,19 +1,4 @@
-  
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                    
-  
+
 
 #ifndef __SHA1_H__
 #define __SHA1_H__
@@ -36,5 +21,4 @@ void SHA1_Final(sha1_digest_t digest, sha1_context_t *context);
 void SHA1_UpdateInt32(sha1_context_t *context, unsigned int val);
 void SHA1_UpdateString(sha1_context_t *context, char *str);
 
-#endif                         
-
+#endif
