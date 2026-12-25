@@ -1,20 +1,4 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                                 
-  
+
 
 #include <string.h>
 
@@ -27,11 +11,7 @@
 
 #include "f_wipe.h"
 
-  
-                                            
-  
 
-                           
 static boolean	go = 0;
 
 static byte*	wipe_scr_start;
@@ -85,7 +65,7 @@ wipe_doColorXForm
     changed = false;
     w = wipe_scr;
     e = wipe_scr_end;
-    
+
     while (w!=wipe_scr+width*height)
     {
 	if (*w != *e)
@@ -136,17 +116,15 @@ wipe_initMelt
   int	ticks )
 {
     int i, r;
-    
-                                       
+
+
     memcpy(wipe_scr, wipe_scr_start, width*height);
-    
-                                         
-                                           
+
+
     wipe_shittyColMajorXform((short*)wipe_scr_start, width/2, height);
     wipe_shittyColMajorXform((short*)wipe_scr_end, width/2, height);
-    
-                                     
-                                       
+
+
     y = (int *) Z_Malloc(width*sizeof(int), PU_STATIC, 0);
     y[0] = -(M_Random()%16);
     for (i=1;i<width;i++)
@@ -170,7 +148,7 @@ wipe_doMelt
     int		j;
     int		dy;
     int		idx;
-    
+
     short*	s;
     short*	d;
     boolean	done = true;
@@ -248,7 +226,7 @@ wipe_EndScreen
 {
     wipe_scr_end = Z_Malloc(SCREENWIDTH * SCREENHEIGHT, PU_STATIC, NULL);
     I_ReadScreen(wipe_scr_end);
-    V_DrawBlock(x, y, width, height, wipe_scr_start);                      
+    V_DrawBlock(x, y, width, height, wipe_scr_start);
     return 0;
 }
 
@@ -268,21 +246,20 @@ wipe_ScreenWipe
 	wipe_initMelt, wipe_doMelt, wipe_exitMelt
     };
 
-                    
+
     if (!go)
     {
 	go = 1;
-	                                                                     
+
 	wipe_scr = I_VideoBuffer;
 	(*wipes[wipeno*3])(width, height, ticks);
     }
 
-                            
+
     V_MarkRect(0, 0, width, height);
     rc = (*wipes[wipeno*3+1])(width, height, ticks);
-                                                               
 
-                  
+
     if (rc)
     {
 	go = 0;
@@ -291,4 +268,3 @@ wipe_ScreenWipe
 
     return !go;
 }
-
