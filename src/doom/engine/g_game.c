@@ -1,27 +1,10 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-                     
-  
-
 
 
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
 
-#include "doomdef.h" 
+#include "doomdef.h"
 #include "doomkeys.h"
 #include "doomstat.h"
 
@@ -51,23 +34,22 @@
 #include "am_map.h"
 #include "statdump.h"
 
-                       
+
 #include "v_video.h"
 
 #include "w_wad.h"
 
-#include "p_local.h" 
+#include "p_local.h"
 
 #include "s_sound.h"
 
-        
+
 #include "dstrings.h"
 #include "sounds.h"
 
-                                        
+
 #include "r_data.h"
 #include "r_sky.h"
-
 
 
 #include "g_game.h"
@@ -75,87 +57,84 @@
 
 #define SAVEGAMESIZE	0x2c000
 
-void	G_ReadDemoTiccmd (ticcmd_t* cmd); 
-void	G_WriteDemoTiccmd (ticcmd_t* cmd); 
-void	G_PlayerReborn (int player); 
- 
-void	G_DoReborn (int playernum); 
- 
-void	G_DoLoadLevel (void); 
-void	G_DoNewGame (void); 
-void	G_DoPlayDemo (void); 
-void	G_DoCompleted (void); 
-void	G_DoVictory (void); 
-void	G_DoWorldDone (void); 
-void	G_DoSaveGame (void); 
- 
-                                               
+void	G_ReadDemoTiccmd (ticcmd_t* cmd);
+void	G_WriteDemoTiccmd (ticcmd_t* cmd);
+void	G_PlayerReborn (int player);
 
-gamestate_t     oldgamestate; 
- 
-gameaction_t    gameaction; 
-gamestate_t     gamestate; 
-skill_t         gameskill; 
+void	G_DoReborn (int playernum);
+
+void	G_DoLoadLevel (void);
+void	G_DoNewGame (void);
+void	G_DoPlayDemo (void);
+void	G_DoCompleted (void);
+void	G_DoVictory (void);
+void	G_DoWorldDone (void);
+void	G_DoSaveGame (void);
+
+
+gamestate_t     oldgamestate;
+
+gameaction_t    gameaction;
+gamestate_t     gamestate;
+skill_t         gameskill;
 boolean		respawnmonsters;
-int             gameepisode; 
-int             gamemap; 
+int             gameepisode;
+int             gamemap;
 
-                                                            
 
 int             timelimit;
 
-boolean         paused; 
-boolean         sendpause;             	                               
-boolean         sendsave;             	                              
-boolean         usergame;                                        
- 
-boolean         timingdemo;                                                        
-boolean         nodrawers;                                                 
-int             starttime;          	                                      
- 
-boolean         viewactive; 
- 
-int             deathmatch;           	                                
-boolean         netgame;                                                      
-boolean         playeringame[MAXPLAYERS]; 
-player_t        players[MAXPLAYERS]; 
+boolean         paused;
+boolean         sendpause;
+boolean         sendsave;
+boolean         usergame;
+
+boolean         timingdemo;
+boolean         nodrawers;
+int             starttime;
+
+boolean         viewactive;
+
+int             deathmatch;
+boolean         netgame;
+boolean         playeringame[MAXPLAYERS];
+player_t        players[MAXPLAYERS];
 
 boolean         turbodetected[MAXPLAYERS];
- 
-int             consoleplayer;                                                 
-int             displayplayer;                                  
-int             levelstarttic;                                    
-int             totalkills, totalitems, totalsecret;                        
- 
+
+int             consoleplayer;
+int             displayplayer;
+int             levelstarttic;
+int             totalkills, totalitems, totalsecret;
+
 char           *demoname;
-boolean         demorecording; 
-boolean         longtics;                                               
-boolean         lowres_turn;                                                  
-boolean         demoplayback; 
-boolean		netdemo; 
+boolean         demorecording;
+boolean         longtics;
+boolean         lowres_turn;
+boolean         demoplayback;
+boolean		netdemo;
 byte*		demobuffer;
 byte*		demo_p;
-byte*		demoend; 
-boolean         singledemo;            	                                          
- 
-boolean         precache = true;                                               
+byte*		demoend;
+boolean         singledemo;
 
-boolean         testcontrols = false;                                        
+boolean         precache = true;
+
+boolean         testcontrols = false;
 int             testcontrols_mousespeed;
- 
 
- 
-wbstartstruct_t wminfo;               	                                      
- 
-byte		consistancy[MAXPLAYERS][BACKUPTICS]; 
- 
-#define MAXPLMOVE		(forwardmove[1]) 
- 
+
+wbstartstruct_t wminfo;
+
+byte		consistancy[MAXPLAYERS][BACKUPTICS];
+
+#define MAXPLMOVE		(forwardmove[1])
+
 #define TURBOTHRESHOLD	0x32
 
-fixed_t         forwardmove[2] = {0x19, 0x32}; 
-fixed_t         sidemove[2] = {0x18, 0x28}; 
-fixed_t         angleturn[3] = {640, 1280, 320};                   
+fixed_t         forwardmove[2] = {0x19, 0x32};
+fixed_t         sidemove[2] = {0x18, 0x28};
+fixed_t         angleturn[3] = {640, 1280, 320};
 
 static int *weapon_keys[] = {
     &key_weapon1,
@@ -168,11 +147,9 @@ static int *weapon_keys[] = {
     &key_weapon8
 };
 
-                                                            
 
 static int next_weapon = 0;
 
-                                  
 
 static const struct
 {
@@ -190,67 +167,66 @@ static const struct
     { wp_bfg,             wp_bfg }
 };
 
-#define SLOWTURNTICS	6 
- 
-#define NUMKEYS		256 
+#define SLOWTURNTICS	6
+
+#define NUMKEYS		256
 #define MAX_JOY_BUTTONS 20
 
-static boolean  gamekeydown[NUMKEYS]; 
-static int      turnheld;		                            
- 
-static boolean  mousearray[MAX_MOUSE_BUTTONS + 1];
-static boolean *mousebuttons = &mousearray[1];               
+static boolean  gamekeydown[NUMKEYS];
+static int      turnheld;
 
-                              
+static boolean  mousearray[MAX_MOUSE_BUTTONS + 1];
+static boolean *mousebuttons = &mousearray[1];
+
+
 int             mousex;
-int             mousey;         
+int             mousey;
 
 static int      dclicktime;
 static boolean  dclickstate;
-static int      dclicks; 
+static int      dclicks;
 static int      dclicktime2;
 static boolean  dclickstate2;
 static int      dclicks2;
 
-                                
+
 static int      joyxmove;
 static int      joyymove;
 static int      joystrafemove;
-static boolean  joyarray[MAX_JOY_BUTTONS + 1]; 
-static boolean *joybuttons = &joyarray[1];		              
- 
-static int      savegameslot; 
-static char     savedescription[32]; 
- 
+static boolean  joyarray[MAX_JOY_BUTTONS + 1];
+static boolean *joybuttons = &joyarray[1];
+
+static int      savegameslot;
+static char     savedescription[32];
+
 #define	BODYQUESIZE	32
 
-mobj_t*		bodyque[BODYQUESIZE]; 
-int		bodyqueslot; 
- 
+mobj_t*		bodyque[BODYQUESIZE];
+int		bodyqueslot;
+
 int             vanilla_savegame_limit = 1;
 int             vanilla_demo_limit = 1;
- 
-int G_CmdChecksum (ticcmd_t* cmd) 
-{ 
+
+int G_CmdChecksum (ticcmd_t* cmd)
+{
     size_t		i;
-    int		sum = 0; 
-	 
-    for (i=0 ; i< sizeof(*cmd)/4 - 1 ; i++) 
-	sum += ((int *)cmd)[i]; 
-		 
-    return sum; 
-} 
+    int		sum = 0;
+
+    for (i=0 ; i< sizeof(*cmd)/4 - 1 ; i++)
+	sum += ((int *)cmd)[i];
+
+    return sum;
+}
 
 static boolean WeaponSelectable(weapontype_t weapon)
 {
-                                                
+
 
     if (weapon == wp_supershotgun && logical_gamemission == doom)
     {
         return false;
     }
 
-                                                   
 
     if ((weapon == wp_plasma || weapon == wp_bfg)
      && gamemission == doom && gamemode == shareware)
@@ -258,15 +234,12 @@ static boolean WeaponSelectable(weapontype_t weapon)
         return false;
     }
 
-                                                
 
     if (!players[consoleplayer].weaponowned[weapon])
     {
         return false;
     }
 
-                                                            
-                                     
 
     if (weapon == wp_fist
      && players[consoleplayer].weaponowned[wp_chainsaw]
@@ -283,7 +256,6 @@ static int G_NextWeapon(int direction)
     weapontype_t weapon;
     int start_i, i;
 
-                               
 
     if (players[consoleplayer].pendingweapon == wp_nochange)
     {
@@ -302,7 +274,7 @@ static int G_NextWeapon(int direction)
         }
     }
 
-                                         
+
     start_i = i;
     do
     {
@@ -313,101 +285,93 @@ static int G_NextWeapon(int direction)
     return weapon_order_table[i].weapon_num;
 }
 
-  
-                
-                                                   
-                                     
-                                     
-   
-void G_BuildTiccmd (ticcmd_t* cmd, int maketic) 
-{ 
-    int		i; 
+
+void G_BuildTiccmd (ticcmd_t* cmd, int maketic)
+{
+    int		i;
     boolean	strafe;
-    boolean	bstrafe; 
+    boolean	bstrafe;
     int		speed;
-    int		tspeed; 
+    int		tspeed;
     int		forward;
     int		side;
 
     memset(cmd, 0, sizeof(ticcmd_t));
 
-    cmd->consistancy = 
-	consistancy[consoleplayer][maketic%BACKUPTICS]; 
- 
-    strafe = gamekeydown[key_strafe] || mousebuttons[mousebstrafe] 
-	|| joybuttons[joybstrafe]; 
+    cmd->consistancy =
+	consistancy[consoleplayer][maketic%BACKUPTICS];
 
-                                                            
-                                
+    strafe = gamekeydown[key_strafe] || mousebuttons[mousebstrafe]
+	|| joybuttons[joybstrafe];
+
 
     speed = key_speed >= NUMKEYS
          || joybspeed >= MAX_JOY_BUTTONS
-         || gamekeydown[key_speed] 
+         || gamekeydown[key_speed]
          || joybuttons[joybspeed];
- 
+
     forward = side = 0;
-    
-                                         
-                                   
+
+
     if (joyxmove < 0
-	|| joyxmove > 0  
+	|| joyxmove > 0
 	|| gamekeydown[key_right]
-	|| gamekeydown[key_left]) 
-	turnheld += ticdup; 
-    else 
-	turnheld = 0; 
+	|| gamekeydown[key_left])
+	turnheld += ticdup;
+    else
+	turnheld = 0;
 
-    if (turnheld < SLOWTURNTICS) 
-	tspeed = 2;                          
-    else 
+    if (turnheld < SLOWTURNTICS)
+	tspeed = 2;
+    else
 	tspeed = speed;
-    
-                                              
-    if (strafe) 
-    { 
-	if (gamekeydown[key_right]) 
-	{
-	                                         
-	    side += sidemove[speed]; 
-	}
-	if (gamekeydown[key_left]) 
-	{
-	                                        
-	    side -= sidemove[speed]; 
-	}
-	if (joyxmove > 0) 
-	    side += sidemove[speed]; 
-	if (joyxmove < 0) 
-	    side -= sidemove[speed]; 
- 
-    } 
-    else 
-    { 
-	if (gamekeydown[key_right]) 
-	    cmd->angleturn -= angleturn[tspeed]; 
-	if (gamekeydown[key_left]) 
-	    cmd->angleturn += angleturn[tspeed]; 
-	if (joyxmove > 0) 
-	    cmd->angleturn -= angleturn[tspeed]; 
-	if (joyxmove < 0) 
-	    cmd->angleturn += angleturn[tspeed]; 
-    } 
- 
-    if (gamekeydown[key_up]) 
+
+
+    if (strafe)
     {
-	                           
-	forward += forwardmove[speed]; 
+	if (gamekeydown[key_right])
+	{
+
+	    side += sidemove[speed];
+	}
+	if (gamekeydown[key_left])
+	{
+
+	    side -= sidemove[speed];
+	}
+	if (joyxmove > 0)
+	    side += sidemove[speed];
+	if (joyxmove < 0)
+	    side -= sidemove[speed];
+
     }
-    if (gamekeydown[key_down]) 
+    else
     {
-	                             
-	forward -= forwardmove[speed]; 
+	if (gamekeydown[key_right])
+	    cmd->angleturn -= angleturn[tspeed];
+	if (gamekeydown[key_left])
+	    cmd->angleturn += angleturn[tspeed];
+	if (joyxmove > 0)
+	    cmd->angleturn -= angleturn[tspeed];
+	if (joyxmove < 0)
+	    cmd->angleturn += angleturn[tspeed];
     }
 
-    if (joyymove < 0) 
-        forward += forwardmove[speed]; 
-    if (joyymove > 0) 
-        forward -= forwardmove[speed]; 
+    if (gamekeydown[key_up])
+    {
+
+	forward += forwardmove[speed];
+    }
+    if (gamekeydown[key_down])
+    {
+
+	forward -= forwardmove[speed];
+    }
+
+    if (joyymove < 0)
+        forward += forwardmove[speed];
+    if (joyymove > 0)
+        forward -= forwardmove[speed];
 
     if (gamekeydown[key_strafeleft]
      || joybuttons[joybstrafeleft]
@@ -422,28 +386,25 @@ void G_BuildTiccmd (ticcmd_t* cmd, int maketic)
      || mousebuttons[mousebstraferight]
      || joystrafemove > 0)
     {
-        side += sidemove[speed]; 
+        side += sidemove[speed];
     }
 
-              
-    cmd->chatchar = HU_dequeueChatChar(); 
- 
-    if (gamekeydown[key_fire] || mousebuttons[mousebfire] 
-	|| joybuttons[joybfire]) 
-	cmd->buttons |= BT_ATTACK; 
- 
+
+    cmd->chatchar = HU_dequeueChatChar();
+
+    if (gamekeydown[key_fire] || mousebuttons[mousebfire]
+	|| joybuttons[joybfire])
+	cmd->buttons |= BT_ATTACK;
+
     if (gamekeydown[key_use]
      || joybuttons[joybuse]
      || mousebuttons[mousebuse])
-    { 
+    {
 	cmd->buttons |= BT_USE;
-	                                         
-	dclicks = 0;                   
-    } 
 
-                                                            
-                                                         
-                                                  
+	dclicks = 0;
+    }
+
 
     if (gamestate == GS_LEVEL && next_weapon != 0)
     {
@@ -453,7 +414,7 @@ void G_BuildTiccmd (ticcmd_t* cmd, int maketic)
     }
     else
     {
-                             
+
 
         for (i=0; i<arrlen(weapon_keys); ++i)
         {
@@ -470,8 +431,8 @@ void G_BuildTiccmd (ticcmd_t* cmd, int maketic)
 
     next_weapon = 0;
 
-            
-    if (mousebuttons[mousebforward]) 
+
+    if (mousebuttons[mousebforward])
     {
 	forward += forwardmove[speed];
     }
@@ -482,100 +443,99 @@ void G_BuildTiccmd (ticcmd_t* cmd, int maketic)
 
     if (dclick_use)
     {
-                               
-        if (mousebuttons[mousebforward] != dclickstate && dclicktime > 1 ) 
-        { 
-            dclickstate = mousebuttons[mousebforward]; 
-            if (dclickstate) 
-                dclicks++; 
-            if (dclicks == 2) 
-            { 
-                cmd->buttons |= BT_USE; 
-                dclicks = 0; 
-            } 
-            else 
-                dclicktime = 0; 
-        } 
-        else 
-        { 
-            dclicktime += ticdup; 
-            if (dclicktime > 20) 
-            { 
-                dclicks = 0; 
-                dclickstate = 0; 
-            } 
+
+        if (mousebuttons[mousebforward] != dclickstate && dclicktime > 1 )
+        {
+            dclickstate = mousebuttons[mousebforward];
+            if (dclickstate)
+                dclicks++;
+            if (dclicks == 2)
+            {
+                cmd->buttons |= BT_USE;
+                dclicks = 0;
+            }
+            else
+                dclicktime = 0;
         }
-        
-                              
+        else
+        {
+            dclicktime += ticdup;
+            if (dclicktime > 20)
+            {
+                dclicks = 0;
+                dclickstate = 0;
+            }
+        }
+
+
         bstrafe =
-            mousebuttons[mousebstrafe] 
-            || joybuttons[joybstrafe]; 
-        if (bstrafe != dclickstate2 && dclicktime2 > 1 ) 
-        { 
-            dclickstate2 = bstrafe; 
-            if (dclickstate2) 
-                dclicks2++; 
-            if (dclicks2 == 2) 
-            { 
-                cmd->buttons |= BT_USE; 
-                dclicks2 = 0; 
-            } 
-            else 
-                dclicktime2 = 0; 
-        } 
-        else 
-        { 
-            dclicktime2 += ticdup; 
-            if (dclicktime2 > 20) 
-            { 
-                dclicks2 = 0; 
-                dclickstate2 = 0; 
-            } 
-        } 
+            mousebuttons[mousebstrafe]
+            || joybuttons[joybstrafe];
+        if (bstrafe != dclickstate2 && dclicktime2 > 1 )
+        {
+            dclickstate2 = bstrafe;
+            if (dclickstate2)
+                dclicks2++;
+            if (dclicks2 == 2)
+            {
+                cmd->buttons |= BT_USE;
+                dclicks2 = 0;
+            }
+            else
+                dclicktime2 = 0;
+        }
+        else
+        {
+            dclicktime2 += ticdup;
+            if (dclicktime2 > 20)
+            {
+                dclicks2 = 0;
+                dclickstate2 = 0;
+            }
+        }
     }
 
-    forward += mousey; 
+    forward += mousey;
 
-    if (strafe) 
-	side += mousex*2; 
-    else 
-	cmd->angleturn -= mousex*0x8; 
+    if (strafe)
+	side += mousex*2;
+    else
+	cmd->angleturn -= mousex*0x8;
 
     if (mousex == 0)
     {
-                                            
+
 
         testcontrols_mousespeed = 0;
     }
-    
-    mousex = mousey = 0; 
-	 
-    if (forward > MAXPLMOVE) 
-	forward = MAXPLMOVE; 
-    else if (forward < -MAXPLMOVE) 
-	forward = -MAXPLMOVE; 
-    if (side > MAXPLMOVE) 
-	side = MAXPLMOVE; 
-    else if (side < -MAXPLMOVE) 
-	side = -MAXPLMOVE; 
- 
-    cmd->forwardmove += forward; 
-    cmd->sidemove += side;
-    
-                      
-    if (sendpause) 
-    { 
-	sendpause = false; 
-	cmd->buttons = BT_SPECIAL | BTS_PAUSE; 
-    } 
- 
-    if (sendsave) 
-    { 
-	sendsave = false; 
-	cmd->buttons = BT_SPECIAL | BTS_SAVEGAME | (savegameslot<<BTS_SAVESHIFT); 
-    } 
 
-                      
+    mousex = mousey = 0;
+
+    if (forward > MAXPLMOVE)
+	forward = MAXPLMOVE;
+    else if (forward < -MAXPLMOVE)
+	forward = -MAXPLMOVE;
+    if (side > MAXPLMOVE)
+	side = MAXPLMOVE;
+    else if (side < -MAXPLMOVE)
+	side = -MAXPLMOVE;
+
+    cmd->forwardmove += forward;
+    cmd->sidemove += side;
+
+
+    if (sendpause)
+    {
+	sendpause = false;
+	cmd->buttons = BT_SPECIAL | BTS_PAUSE;
+    }
+
+    if (sendsave)
+    {
+	sendsave = false;
+	cmd->buttons = BT_SPECIAL | BTS_SAVEGAME | (savegameslot<<BTS_SAVESHIFT);
+    }
+
 
     if (lowres_turn)
     {
@@ -584,36 +544,23 @@ void G_BuildTiccmd (ticcmd_t* cmd, int maketic)
 
         desired_angleturn = cmd->angleturn + carry;
 
-                                                           
-                                                               
 
         cmd->angleturn = (desired_angleturn + 128) & 0xff00;
 
-                                                                     
-                                                                       
 
         carry = desired_angleturn - cmd->angleturn;
     }
-} 
- 
+}
 
-  
-                 
-  
-void G_DoLoadLevel (void) 
-{ 
-    int             i; 
 
-                       
-                                                     
-                                                   
-                                                      
-                    
+void G_DoLoadLevel (void)
+{
+    int             i;
+
 
     skyflatnum = R_FlatNumForName(DEH_String(SKYFLATNAME));
 
-                                                          
-                                                            
+
     if ((gamemode == commercial)
      && (gameversion == exe_final2 || gameversion == exe_chex))
     {
@@ -637,27 +584,26 @@ void G_DoLoadLevel (void)
         skytexture = R_TextureNumForName(skytexturename);
     }
 
-    levelstarttic = gametic;                               
-    
-    if (wipegamestate == GS_LEVEL) 
-	wipegamestate = -1;                             
+    levelstarttic = gametic;
 
-    gamestate = GS_LEVEL; 
+    if (wipegamestate == GS_LEVEL)
+	wipegamestate = -1;
 
-    for (i=0 ; i<MAXPLAYERS ; i++) 
-    { 
+    gamestate = GS_LEVEL;
+
+    for (i=0 ; i<MAXPLAYERS ; i++)
+    {
 	turbodetected[i] = false;
-	if (playeringame[i] && players[i].playerstate == PST_DEAD) 
-	    players[i].playerstate = PST_REBORN; 
-	memset (players[i].frags,0,sizeof(players[i].frags)); 
-    } 
-		 
-    P_SetupLevel (gameepisode, gamemap, 0, gameskill);    
-    displayplayer = consoleplayer;		                                   
-    gameaction = ga_nothing; 
+	if (playeringame[i] && players[i].playerstate == PST_DEAD)
+	    players[i].playerstate = PST_REBORN;
+	memset (players[i].frags,0,sizeof(players[i].frags));
+    }
+
+    P_SetupLevel (gameepisode, gamemap, 0, gameskill);
+    displayplayer = consoleplayer;
+    gameaction = ga_nothing;
     Z_CheckHeap ();
-    
-                               
+
 
     memset (gamekeydown, 0, sizeof(gamekeydown));
     joyxmove = joyymove = joystrafemove = 0;
@@ -670,7 +616,7 @@ void G_DoLoadLevel (void)
     {
         players[consoleplayer].message = "Press escape to quit.";
     }
-} 
+}
 
 static void SetJoyButtons(unsigned int buttons_mask)
 {
@@ -680,11 +626,10 @@ static void SetJoyButtons(unsigned int buttons_mask)
     {
         int button_on = (buttons_mask & (1 << i)) != 0;
 
-                               
 
         if (!joybuttons[i] && button_on)
         {
-                              
+
 
             if (i == joybprevweapon)
             {
@@ -708,7 +653,6 @@ static void SetMouseButtons(unsigned int buttons_mask)
     {
         unsigned int button_on = (buttons_mask & (1 << i)) != 0;
 
-                               
 
         if (!mousebuttons[i] && button_on)
         {
@@ -726,76 +670,68 @@ static void SetMouseButtons(unsigned int buttons_mask)
     }
 }
 
-  
-                
-                                                     
-   
-boolean G_Responder (event_t* ev) 
-{ 
-                                                  
-    if (gamestate == GS_LEVEL && ev->type == ev_keydown 
+
+boolean G_Responder (event_t* ev)
+{
+
+    if (gamestate == GS_LEVEL && ev->type == ev_keydown
      && ev->data1 == key_spy && (singledemo || !deathmatch) )
     {
-	            
-	do 
-	{ 
-	    displayplayer++; 
-	    if (displayplayer == MAXPLAYERS) 
-		displayplayer = 0; 
-	} while (!playeringame[displayplayer] && displayplayer != consoleplayer); 
-	return true; 
-    }
-    
-                                             
-    if (gameaction == ga_nothing && !singledemo && 
-	(demoplayback || gamestate == GS_DEMOSCREEN) 
-	) 
-    { 
-	if (ev->type == ev_keydown ||  
-	    (ev->type == ev_mouse && ev->data1) || 
-	    (ev->type == ev_joystick && ev->data1) ) 
-	{ 
-	    M_StartControlPanel (); 
-	    return true; 
-	} 
-	return false; 
-    } 
 
-    if (gamestate == GS_LEVEL) 
-    { 
-#if 0 
-	if (devparm && ev->type == ev_keydown && ev->data1 == ';') 
-	{ 
-	    G_DeathMatchSpawnPlayer (0); 
-	    return true; 
-	} 
-#endif 
-	if (HU_Responder (ev)) 
-	    return true;	                      
-	if (ST_Responder (ev)) 
-	    return true;	                        
-	if (AM_Responder (ev)) 
-	    return true;	                  
-    } 
-	 
-    if (gamestate == GS_FINALE) 
-    { 
-	if (F_Responder (ev)) 
-	    return true;	                        
-    } 
+	do
+	{
+	    displayplayer++;
+	    if (displayplayer == MAXPLAYERS)
+		displayplayer = 0;
+	} while (!playeringame[displayplayer] && displayplayer != consoleplayer);
+	return true;
+    }
+
+
+    if (gameaction == ga_nothing && !singledemo &&
+	(demoplayback || gamestate == GS_DEMOSCREEN)
+	)
+    {
+	if (ev->type == ev_keydown ||
+	    (ev->type == ev_mouse && ev->data1) ||
+	    (ev->type == ev_joystick && ev->data1) )
+	{
+	    M_StartControlPanel ();
+	    return true;
+	}
+	return false;
+    }
+
+    if (gamestate == GS_LEVEL)
+    {
+#if 0
+	if (devparm && ev->type == ev_keydown && ev->data1 == ';')
+	{
+	    G_DeathMatchSpawnPlayer (0);
+	    return true;
+	}
+#endif
+	if (HU_Responder (ev))
+	    return true;
+	if (ST_Responder (ev))
+	    return true;
+	if (AM_Responder (ev))
+	    return true;
+    }
+
+    if (gamestate == GS_FINALE)
+    {
+	if (F_Responder (ev))
+	    return true;
+    }
 
     if (testcontrols && ev->type == ev_mouse)
     {
-                                                                     
-                                                           
-                                                                     
-                                    
+
 
         testcontrols_mousespeed = abs(ev->data2);
     }
 
-                                                                        
-                                                                    
 
     if (ev->type == ev_keydown && ev->data1 == key_prevweapon)
     {
@@ -806,132 +742,119 @@ boolean G_Responder (event_t* ev)
         next_weapon = 1;
     }
 
-    switch (ev->type) 
-    { 
-      case ev_keydown: 
-	if (ev->data1 == key_pause) 
-	{ 
-	    sendpause = true; 
+    switch (ev->type)
+    {
+      case ev_keydown:
+	if (ev->data1 == key_pause)
+	{
+	    sendpause = true;
 	}
-        else if (ev->data1 <NUMKEYS) 
+        else if (ev->data1 <NUMKEYS)
         {
-	    gamekeydown[ev->data1] = true; 
+	    gamekeydown[ev->data1] = true;
         }
 
-	return true;                           
- 
-      case ev_keyup: 
-	if (ev->data1 <NUMKEYS) 
-	    gamekeydown[ev->data1] = false; 
-	return false;                                           
-		 
-      case ev_mouse: 
+	return true;
+
+      case ev_keyup:
+	if (ev->data1 <NUMKEYS)
+	    gamekeydown[ev->data1] = false;
+	return false;
+
+      case ev_mouse:
         SetMouseButtons(ev->data1);
-	mousex = ev->data2*(mouseSensitivity+5)/10; 
-	mousey = ev->data3*(mouseSensitivity+5)/10; 
-	return true;                  
- 
-      case ev_joystick: 
+	mousex = ev->data2*(mouseSensitivity+5)/10;
+	mousey = ev->data3*(mouseSensitivity+5)/10;
+	return true;
+
+      case ev_joystick:
         SetJoyButtons(ev->data1);
-	joyxmove = ev->data2; 
-	joyymove = ev->data3; 
+	joyxmove = ev->data2;
+	joyymove = ev->data3;
         joystrafemove = ev->data4;
-	return true;                  
- 
-      default: 
-	break; 
-    } 
- 
-    return false; 
-} 
- 
- 
- 
-  
-           
-                                  
-  
-void G_Ticker (void) 
-{ 
-    int		i;
-    int		buf; 
-    ticcmd_t*	cmd;
-    
-                                  
-    for (i=0 ; i<MAXPLAYERS ; i++) 
-	if (playeringame[i] && players[i].playerstate == PST_REBORN) 
-	    G_DoReborn (i);
-    
-                                         
-    while (gameaction != ga_nothing) 
-    { 
-	switch (gameaction) 
-	{ 
-	  case ga_loadlevel: 
-	    G_DoLoadLevel (); 
-	    break; 
-	  case ga_newgame: 
-	    G_DoNewGame (); 
-	    break; 
-	  case ga_loadgame: 
-	    G_DoLoadGame (); 
-	    break; 
-	  case ga_savegame: 
-	    G_DoSaveGame (); 
-	    break; 
-	  case ga_playdemo: 
-	    G_DoPlayDemo (); 
-	    break; 
-	  case ga_completed: 
-	    G_DoCompleted (); 
-	    break; 
-	  case ga_victory: 
-	    F_StartFinale (); 
-	    break; 
-	  case ga_worlddone: 
-	    G_DoWorldDone (); 
-	    break; 
-	  case ga_screenshot: 
-	    V_ScreenShot("DOOM%02i.%s"); 
-            players[consoleplayer].message = DEH_String("screen shot");
-	    gameaction = ga_nothing; 
-	    break; 
-	  case ga_nothing: 
-	    break; 
-	} 
+	return true;
+
+      default:
+	break;
     }
-    
-                                       
-                                      
-    buf = (gametic/ticdup)%BACKUPTICS; 
- 
+
+    return false;
+}
+
+
+void G_Ticker (void)
+{
+    int		i;
+    int		buf;
+    ticcmd_t*	cmd;
+
+
+    for (i=0 ; i<MAXPLAYERS ; i++)
+	if (playeringame[i] && players[i].playerstate == PST_REBORN)
+	    G_DoReborn (i);
+
+
+    while (gameaction != ga_nothing)
+    {
+	switch (gameaction)
+	{
+	  case ga_loadlevel:
+	    G_DoLoadLevel ();
+	    break;
+	  case ga_newgame:
+	    G_DoNewGame ();
+	    break;
+	  case ga_loadgame:
+	    G_DoLoadGame ();
+	    break;
+	  case ga_savegame:
+	    G_DoSaveGame ();
+	    break;
+	  case ga_playdemo:
+	    G_DoPlayDemo ();
+	    break;
+	  case ga_completed:
+	    G_DoCompleted ();
+	    break;
+	  case ga_victory:
+	    F_StartFinale ();
+	    break;
+	  case ga_worlddone:
+	    G_DoWorldDone ();
+	    break;
+	  case ga_screenshot:
+	    V_ScreenShot("DOOM%02i.%s");
+            players[consoleplayer].message = DEH_String("screen shot");
+	    gameaction = ga_nothing;
+	    break;
+	  case ga_nothing:
+	    break;
+	}
+    }
+
+
+    buf = (gametic/ticdup)%BACKUPTICS;
+
     for (i=0 ; i<MAXPLAYERS ; i++)
     {
-	if (playeringame[i]) 
-	{ 
-	    cmd = &players[i].cmd; 
+	if (playeringame[i])
+	{
+	    cmd = &players[i].cmd;
 
 	    memcpy(cmd, &netcmds[i], sizeof(ticcmd_t));
 
-	    if (demoplayback) 
-		G_ReadDemoTiccmd (cmd); 
-	    if (demorecording) 
+	    if (demoplayback)
+		G_ReadDemoTiccmd (cmd);
+	    if (demorecording)
 		G_WriteDemoTiccmd (cmd);
-	    
-	                             
 
-                                                                       
-                                                                    
-                                                                   
-                                                                   
-                         
 
             if (cmd->forwardmove > TURBOTHRESHOLD)
             {
                 turbodetected[i] = true;
             }
 
-            if ((gametic & 31) == 0 
+            if ((gametic & 31) == 0
              && ((gametic >> 5) % MAXPLAYERS) == i
              && turbodetected[i])
             {
@@ -943,56 +866,55 @@ void G_Ticker (void)
                 turbodetected[i] = false;
             }
 
-	    if (netgame && !netdemo && !(gametic%ticdup) ) 
-	    { 
-		if (gametic > BACKUPTICS 
-		    && consistancy[i][buf] != cmd->consistancy) 
-		{ 
+	    if (netgame && !netdemo && !(gametic%ticdup) )
+	    {
+		if (gametic > BACKUPTICS
+		    && consistancy[i][buf] != cmd->consistancy)
+		{
 		    I_Error ("consistency failure (%i should be %i)",
-			     cmd->consistancy, consistancy[i][buf]); 
-		} 
-		if (players[i].mo) 
-		    consistancy[i][buf] = players[i].mo->x; 
-		else 
-		    consistancy[i][buf] = rndindex; 
-	    } 
+			     cmd->consistancy, consistancy[i][buf]);
+		}
+		if (players[i].mo)
+		    consistancy[i][buf] = players[i].mo->x;
+		else
+		    consistancy[i][buf] = rndindex;
+	    }
 	}
     }
-    
-                                
+
+
     for (i=0 ; i<MAXPLAYERS ; i++)
     {
-	if (playeringame[i]) 
-	{ 
-	    if (players[i].cmd.buttons & BT_SPECIAL) 
-	    { 
-		switch (players[i].cmd.buttons & BT_SPECIALMASK) 
-		{ 
-		  case BTS_PAUSE: 
-		    paused ^= 1; 
-		    if (paused) 
-			S_PauseSound (); 
-		    else 
-			S_ResumeSound (); 
-		    break; 
-					 
+	if (playeringame[i])
+	{
+	    if (players[i].cmd.buttons & BT_SPECIAL)
+	    {
+		switch (players[i].cmd.buttons & BT_SPECIALMASK)
+		{
+		  case BTS_PAUSE:
+		    paused ^= 1;
+		    if (paused)
+			S_PauseSound ();
+		    else
+			S_ResumeSound ();
+		    break;
+
 		  case BTS_SAVEGAME:
-		    if (!savedescription[0]) 
+		    if (!savedescription[0])
                     {
                         M_StringCopy(savedescription, "NET GAME",
                                      sizeof(savedescription));
                     }
 
-		    savegameslot =  
-			(players[i].cmd.buttons & BTS_SAVEMASK)>>BTS_SAVESHIFT; 
-		    gameaction = ga_savegame; 
-		    break; 
-		} 
-	    } 
+		    savegameslot =
+			(players[i].cmd.buttons & BTS_SAVEMASK)>>BTS_SAVESHIFT;
+		    gameaction = ga_savegame;
+		    break;
+		}
+	    }
 	}
     }
 
-                                                               
 
     if (oldgamestate == GS_INTERMISSION && gamestate != GS_INTERMISSION)
     {
@@ -1000,197 +922,154 @@ void G_Ticker (void)
     }
 
     oldgamestate = gamestate;
-    
-                      
-    switch (gamestate) 
-    { 
-      case GS_LEVEL: 
-	P_Ticker (); 
-	ST_Ticker (); 
-	AM_Ticker (); 
-	HU_Ticker ();            
-	break; 
-	 
-      case GS_INTERMISSION: 
-	WI_Ticker (); 
-	break; 
-			 
-      case GS_FINALE: 
-	F_Ticker (); 
-	break; 
- 
-      case GS_DEMOSCREEN: 
-	D_PageTicker (); 
+
+
+    switch (gamestate)
+    {
+      case GS_LEVEL:
+	P_Ticker ();
+	ST_Ticker ();
+	AM_Ticker ();
+	HU_Ticker ();
 	break;
-    }        
-} 
- 
- 
-  
-                             
-                                     
-  
 
-  
-                
-                       
-                                               
-  
-void G_InitPlayer (int player) 
-{
-                                        
-    G_PlayerReborn (player); 
+      case GS_INTERMISSION:
+	WI_Ticker ();
+	break;
+
+      case GS_FINALE:
+	F_Ticker ();
+	break;
+
+      case GS_DEMOSCREEN:
+	D_PageTicker ();
+	break;
+    }
 }
- 
- 
 
-  
-                      
-                                       
-  
-void G_PlayerFinishLevel (int player) 
-{ 
-    player_t*	p; 
-	 
-    p = &players[player]; 
-	 
-    memset (p->powers, 0, sizeof (p->powers)); 
-    memset (p->cards, 0, sizeof (p->cards)); 
-    p->mo->flags &= ~MF_SHADOW;		                       
-    p->extralight = 0;			                      
-    p->fixedcolormap = 0;		                    
-    p->damagecount = 0;			                      
-    p->bonuscount = 0; 
-} 
- 
 
-  
-                 
-                              
-                                                
-  
-void G_PlayerReborn (int player) 
-{ 
-    player_t*	p; 
-    int		i; 
-    int		frags[MAXPLAYERS]; 
+void G_InitPlayer (int player)
+{
+
+    G_PlayerReborn (player);
+}
+
+
+void G_PlayerFinishLevel (int player)
+{
+    player_t*	p;
+
+    p = &players[player];
+
+    memset (p->powers, 0, sizeof (p->powers));
+    memset (p->cards, 0, sizeof (p->cards));
+    p->mo->flags &= ~MF_SHADOW;
+    p->extralight = 0;
+    p->fixedcolormap = 0;
+    p->damagecount = 0;
+    p->bonuscount = 0;
+}
+
+
+void G_PlayerReborn (int player)
+{
+    player_t*	p;
+    int		i;
+    int		frags[MAXPLAYERS];
     int		killcount;
     int		itemcount;
-    int		secretcount; 
-	 
-    memcpy (frags,players[player].frags,sizeof(frags)); 
-    killcount = players[player].killcount; 
-    itemcount = players[player].itemcount; 
-    secretcount = players[player].secretcount; 
-	 
-    p = &players[player]; 
-    memset (p, 0, sizeof(*p)); 
- 
-    memcpy (players[player].frags, frags, sizeof(players[player].frags)); 
-    players[player].killcount = killcount; 
-    players[player].itemcount = itemcount; 
-    players[player].secretcount = secretcount; 
- 
-    p->usedown = p->attackdown = true;	                                 
-    p->playerstate = PST_LIVE;       
-    p->health = deh_initial_health;                          
-    p->readyweapon = p->pendingweapon = wp_pistol; 
-    p->weaponowned[wp_fist] = true; 
-    p->weaponowned[wp_pistol] = true; 
-    p->ammo[am_clip] = deh_initial_bullets; 
-	 
-    for (i=0 ; i<NUMAMMO ; i++) 
-	p->maxammo[i] = maxammo[i]; 
-		 
+    int		secretcount;
+
+    memcpy (frags,players[player].frags,sizeof(frags));
+    killcount = players[player].killcount;
+    itemcount = players[player].itemcount;
+    secretcount = players[player].secretcount;
+
+    p = &players[player];
+    memset (p, 0, sizeof(*p));
+
+    memcpy (players[player].frags, frags, sizeof(players[player].frags));
+    players[player].killcount = killcount;
+    players[player].itemcount = itemcount;
+    players[player].secretcount = secretcount;
+
+    p->usedown = p->attackdown = true;
+    p->playerstate = PST_LIVE;
+    p->health = deh_initial_health;
+    p->readyweapon = p->pendingweapon = wp_pistol;
+    p->weaponowned[wp_fist] = true;
+    p->weaponowned[wp_pistol] = true;
+    p->ammo[am_clip] = deh_initial_bullets;
+
+    for (i=0 ; i<NUMAMMO ; i++)
+	p->maxammo[i] = maxammo[i];
+
 }
 
-  
-                
-                                                  
-                                 
-                                     
-  
-void P_SpawnPlayer (mapthing_t* mthing); 
- 
+
+void P_SpawnPlayer (mapthing_t* mthing);
+
 boolean
 G_CheckSpot
 ( int		playernum,
-  mapthing_t*	mthing ) 
-{ 
+  mapthing_t*	mthing )
+{
     fixed_t		x;
-    fixed_t		y; 
-    subsector_t*	ss; 
-    mobj_t*		mo; 
+    fixed_t		y;
+    subsector_t*	ss;
+    mobj_t*		mo;
     int			i;
-	
+
     if (!players[playernum].mo)
     {
-	                                       
+
 	for (i=0 ; i<playernum ; i++)
 	    if (players[i].mo->x == mthing->x << FRACBITS
 		&& players[i].mo->y == mthing->y << FRACBITS)
-		return false;	
+		return false;
 	return true;
     }
-		
-    x = mthing->x << FRACBITS; 
-    y = mthing->y << FRACBITS; 
-	 
-    if (!P_CheckPosition (players[playernum].mo, x, y) ) 
-	return false; 
- 
-                                     
-    if (bodyqueslot >= BODYQUESIZE) 
-	P_RemoveMobj (bodyque[bodyqueslot%BODYQUESIZE]); 
-    bodyque[bodyqueslot%BODYQUESIZE] = players[playernum].mo; 
-    bodyqueslot++; 
 
-                           
+    x = mthing->x << FRACBITS;
+    y = mthing->y << FRACBITS;
+
+    if (!P_CheckPosition (players[playernum].mo, x, y) )
+	return false;
+
+
+    if (bodyqueslot >= BODYQUESIZE)
+	P_RemoveMobj (bodyque[bodyqueslot%BODYQUESIZE]);
+    bodyque[bodyqueslot%BODYQUESIZE] = players[playernum].mo;
+    bodyqueslot++;
+
+
     ss = R_PointInSubsector (x,y);
 
-
-                                                       
-      
-                                                              
-                                   
-                                                                  
-                                                    
-                                      
-      
-                                                                         
-                                                                       
-                                                    
-                                                                          
-                                                  
-      
-                                          
 
     {
         fixed_t xa, ya;
         signed int an;
 
-                                                                               
-                                                                              
-                                        
+
         an = (ANG45 >> ANGLETOFINESHIFT) * ((signed int) mthing->angle / 45);
 
         switch (an)
         {
-            case 4096:           
-                xa = finetangent[2048];                        
-                ya = finetangent[0];                         
+            case 4096:
+                xa = finetangent[2048];
+                ya = finetangent[0];
                 break;
-            case 5120:           
-                xa = finetangent[3072];                        
-                ya = finetangent[1024];                      
+            case 5120:
+                xa = finetangent[3072];
+                ya = finetangent[1024];
                 break;
-            case 6144:           
-                xa = finesine[0];                              
-                ya = finetangent[2048];                      
+            case 6144:
+                xa = finesine[0];
+                ya = finetangent[2048];
                 break;
-            case 7168:           
-                xa = finesine[1024];                           
-                ya = finetangent[3072];                      
+            case 7168:
+                xa = finesine[1024];
+                ya = finetangent[3072];
                 break;
             case 0:
             case 1024:
@@ -1208,157 +1087,144 @@ G_CheckSpot
                          ss->sector->floorheight, MT_TFOG);
     }
 
-    if (players[consoleplayer].viewz != 1) 
-	S_StartSound (mo, sfx_telept);	                                    
- 
-    return true; 
-} 
+    if (players[consoleplayer].viewz != 1)
+	S_StartSound (mo, sfx_telept);
+
+    return true;
+}
 
 
-  
-                           
-                                                          
-                                       
-  
-void G_DeathMatchSpawnPlayer (int playernum) 
-{ 
-    int             i,j; 
-    int				selections; 
-	 
-    selections = deathmatch_p - deathmatchstarts; 
-    if (selections < 4) 
-	I_Error ("Only %i deathmatch spots, 4 required", selections); 
- 
-    for (j=0 ; j<20 ; j++) 
-    { 
-	i = P_Random() % selections; 
-	if (G_CheckSpot (playernum, &deathmatchstarts[i]) ) 
-	{ 
-	    deathmatchstarts[i].type = playernum+1; 
-	    P_SpawnPlayer (&deathmatchstarts[i]); 
-	    return; 
-	} 
-    } 
- 
-                                                           
-    P_SpawnPlayer (&playerstarts[playernum]); 
-} 
+void G_DeathMatchSpawnPlayer (int playernum)
+{
+    int             i,j;
+    int				selections;
 
-  
-              
-   
-void G_DoReborn (int playernum) 
-{ 
-    int                             i; 
-	 
+    selections = deathmatch_p - deathmatchstarts;
+    if (selections < 4)
+	I_Error ("Only %i deathmatch spots, 4 required", selections);
+
+    for (j=0 ; j<20 ; j++)
+    {
+	i = P_Random() % selections;
+	if (G_CheckSpot (playernum, &deathmatchstarts[i]) )
+	{
+	    deathmatchstarts[i].type = playernum+1;
+	    P_SpawnPlayer (&deathmatchstarts[i]);
+	    return;
+	}
+    }
+
+
+    P_SpawnPlayer (&playerstarts[playernum]);
+}
+
+
+void G_DoReborn (int playernum)
+{
+    int                             i;
+
     if (!netgame)
     {
-	                                
-	gameaction = ga_loadlevel;  
-    }
-    else 
-    {
-	                       
 
-	                                 
-	players[playernum].mo->player = NULL;   
-		 
-	                                          
-	if (deathmatch) 
-	{ 
-	    G_DeathMatchSpawnPlayer (playernum); 
-	    return; 
-	} 
-		 
-	if (G_CheckSpot (playernum, &playerstarts[playernum]) ) 
-	{ 
-	    P_SpawnPlayer (&playerstarts[playernum]); 
-	    return; 
+	gameaction = ga_loadlevel;
+    }
+    else
+    {
+
+
+	players[playernum].mo->player = NULL;
+
+
+	if (deathmatch)
+	{
+	    G_DeathMatchSpawnPlayer (playernum);
+	    return;
 	}
-	
-	                                                  
+
+	if (G_CheckSpot (playernum, &playerstarts[playernum]) )
+	{
+	    P_SpawnPlayer (&playerstarts[playernum]);
+	    return;
+	}
+
+
 	for (i=0 ; i<MAXPLAYERS ; i++)
 	{
-	    if (G_CheckSpot (playernum, &playerstarts[i]) ) 
-	    { 
-		playerstarts[i].type = playernum+1;	                        
-		P_SpawnPlayer (&playerstarts[i]); 
-		playerstarts[i].type = i+1;		           
-		return; 
-	    }	    
-	                                                   
+	    if (G_CheckSpot (playernum, &playerstarts[i]) )
+	    {
+		playerstarts[i].type = playernum+1;
+		P_SpawnPlayer (&playerstarts[i]);
+		playerstarts[i].type = i+1;
+		return;
+	    }
+
 	}
-	P_SpawnPlayer (&playerstarts[playernum]); 
-    } 
-} 
- 
- 
-void G_ScreenShot (void) 
-{ 
-    gameaction = ga_screenshot; 
-} 
- 
+	P_SpawnPlayer (&playerstarts[playernum]);
+    }
+}
 
 
-                 
-int pars[4][10] = 
-{ 
-    {0}, 
-    {0,30,75,120,90,165,180,180,30,165}, 
-    {0,90,90,90,120,90,360,240,30,170}, 
-    {0,90,45,90,150,90,90,165,30,135} 
-}; 
+void G_ScreenShot (void)
+{
+    gameaction = ga_screenshot;
+}
 
-                    
+
+int pars[4][10] =
+{
+    {0},
+    {0,30,75,120,90,165,180,180,30,165},
+    {0,90,90,90,120,90,360,240,30,170},
+    {0,90,45,90,150,90,90,165,30,135}
+};
+
+
 int cpars[32] =
 {
-    30,90,120,120,90,150,120,120,270,90,	        
-    210,150,150,150,210,150,420,150,210,150,	        
-    240,150,180,150,150,300,330,420,300,180,	        
-    120,30					        
+    30,90,120,120,90,150,120,120,270,90,
+    210,150,150,150,210,150,420,150,210,150,
+    240,150,180,150,150,300,330,420,300,180,
+    120,30
 };
- 
 
-  
-                 
-  
-boolean		secretexit; 
-extern char*	pagename; 
- 
-void G_ExitLevel (void) 
-{ 
-    secretexit = false; 
-    gameaction = ga_completed; 
-} 
 
-                                 
-void G_SecretExitLevel (void) 
-{ 
-                                           
+boolean		secretexit;
+extern char*	pagename;
+
+void G_ExitLevel (void)
+{
+    secretexit = false;
+    gameaction = ga_completed;
+}
+
+
+void G_SecretExitLevel (void)
+{
+
     if ( (gamemode == commercial)
       && (W_CheckNumForName("map31")<0))
 	secretexit = false;
     else
-	secretexit = true; 
-    gameaction = ga_completed; 
-} 
- 
-void G_DoCompleted (void) 
-{ 
-    int             i; 
-	 
-    gameaction = ga_nothing; 
- 
-    for (i=0 ; i<MAXPLAYERS ; i++) 
-	if (playeringame[i]) 
-	    G_PlayerFinishLevel (i);                                     
-	 
-    if (automapactive) 
-	AM_Stop (); 
-	
+	secretexit = true;
+    gameaction = ga_completed;
+}
+
+void G_DoCompleted (void)
+{
+    int             i;
+
+    gameaction = ga_nothing;
+
+    for (i=0 ; i<MAXPLAYERS ; i++)
+	if (playeringame[i])
+	    G_PlayerFinishLevel (i);
+
+    if (automapactive)
+	AM_Stop ();
+
     if (gamemode != commercial)
     {
-                                                         
+
 
         if (gameversion == exe_chex)
         {
@@ -1375,38 +1241,37 @@ void G_DoCompleted (void)
               case 8:
                 gameaction = ga_victory;
                 return;
-              case 9: 
-                for (i=0 ; i<MAXPLAYERS ; i++) 
-                    players[i].didsecret = true; 
+              case 9:
+                for (i=0 ; i<MAXPLAYERS ; i++)
+                    players[i].didsecret = true;
                 break;
             }
         }
     }
 
-                    
+
     if ( (gamemap == 8)
-	 && (gamemode != commercial) ) 
+	 && (gamemode != commercial) )
     {
-	           
-	gameaction = ga_victory; 
-	return; 
-    } 
-	 
+
+	gameaction = ga_victory;
+	return;
+    }
+
     if ( (gamemap == 9)
-	 && (gamemode != commercial) ) 
+	 && (gamemode != commercial) )
     {
-	                     
-	for (i=0 ; i<MAXPLAYERS ; i++) 
-	    players[i].didsecret = true; 
-    } 
-        
-    
-	 
-    wminfo.didsecret = players[consoleplayer].didsecret; 
-    wminfo.epsd = gameepisode -1; 
+
+	for (i=0 ; i<MAXPLAYERS ; i++)
+	    players[i].didsecret = true;
+    }
+
+
+    wminfo.didsecret = players[consoleplayer].didsecret;
+    wminfo.epsd = gameepisode -1;
     wminfo.last = gamemap -1;
-    
-                                              
+
+
     if ( gamemode == commercial)
     {
 	if (secretexit)
@@ -1425,39 +1290,37 @@ void G_DoCompleted (void)
     }
     else
     {
-	if (secretexit) 
-	    wminfo.next = 8; 	                      
-	else if (gamemap == 9) 
+	if (secretexit)
+	    wminfo.next = 8;
+	else if (gamemap == 9)
 	{
-	                                   
-	    switch (gameepisode) 
-	    { 
-	      case 1: 
-		wminfo.next = 3; 
-		break; 
-	      case 2: 
-		wminfo.next = 5; 
-		break; 
-	      case 3: 
-		wminfo.next = 6; 
-		break; 
+
+	    switch (gameepisode)
+	    {
+	      case 1:
+		wminfo.next = 3;
+		break;
+	      case 2:
+		wminfo.next = 5;
+		break;
+	      case 3:
+		wminfo.next = 6;
+		break;
 	      case 4:
 		wminfo.next = 2;
 		break;
-	    }                
-	} 
-	else 
-	    wminfo.next = gamemap;                              
+	    }
+	}
+	else
+	    wminfo.next = gamemap;
     }
-		 
-    wminfo.maxkills = totalkills; 
-    wminfo.maxitems = totalitems; 
-    wminfo.maxsecret = totalsecret; 
-    wminfo.maxfrags = 0; 
 
-                                                                    
-                                                                     
-                                        
+    wminfo.maxkills = totalkills;
+    wminfo.maxitems = totalitems;
+    wminfo.maxsecret = totalsecret;
+    wminfo.maxfrags = 0;
+
+
     if (gamemode == commercial)
 	wminfo.partime = TICRATE*cpars[gamemap-1];
     else if (gameepisode < 4)
@@ -1465,38 +1328,35 @@ void G_DoCompleted (void)
     else
         wminfo.partime = TICRATE*cpars[gamemap];
 
-    wminfo.pnum = consoleplayer; 
- 
-    for (i=0 ; i<MAXPLAYERS ; i++) 
-    { 
-	wminfo.plyr[i].in = playeringame[i]; 
-	wminfo.plyr[i].skills = players[i].killcount; 
-	wminfo.plyr[i].sitems = players[i].itemcount; 
-	wminfo.plyr[i].ssecret = players[i].secretcount; 
-	wminfo.plyr[i].stime = leveltime; 
-	memcpy (wminfo.plyr[i].frags, players[i].frags 
-		, sizeof(wminfo.plyr[i].frags)); 
-    } 
- 
-    gamestate = GS_INTERMISSION; 
-    viewactive = false; 
-    automapactive = false; 
+    wminfo.pnum = consoleplayer;
+
+    for (i=0 ; i<MAXPLAYERS ; i++)
+    {
+	wminfo.plyr[i].in = playeringame[i];
+	wminfo.plyr[i].skills = players[i].killcount;
+	wminfo.plyr[i].sitems = players[i].itemcount;
+	wminfo.plyr[i].ssecret = players[i].secretcount;
+	wminfo.plyr[i].stime = leveltime;
+	memcpy (wminfo.plyr[i].frags, players[i].frags
+		, sizeof(wminfo.plyr[i].frags));
+    }
+
+    gamestate = GS_INTERMISSION;
+    viewactive = false;
+    automapactive = false;
 
     StatCopy(&wminfo);
- 
-    WI_Start (&wminfo); 
-} 
+
+    WI_Start (&wminfo);
+}
 
 
-  
-               
-  
-void G_WorldDone (void) 
-{ 
-    gameaction = ga_worlddone; 
+void G_WorldDone (void)
+{
+    gameaction = ga_worlddone;
 
-    if (secretexit) 
-	players[consoleplayer].didsecret = true; 
+    if (secretexit)
+	players[consoleplayer].didsecret = true;
 
     if ( gamemode == commercial )
     {
@@ -1514,43 +1374,38 @@ void G_WorldDone (void)
 	    break;
 	}
     }
-} 
- 
-void G_DoWorldDone (void) 
-{        
-    gamestate = GS_LEVEL; 
-    gamemap = wminfo.next+1; 
-    G_DoLoadLevel (); 
-    gameaction = ga_nothing; 
-    viewactive = true; 
-} 
- 
+}
+
+void G_DoWorldDone (void)
+{
+    gamestate = GS_LEVEL;
+    gamemap = wminfo.next+1;
+    G_DoLoadLevel ();
+    gameaction = ga_nothing;
+    viewactive = true;
+}
 
 
-  
-                     
-                                                       
-  
 extern boolean setsizeneeded;
 void R_ExecuteSetViewSize (void);
 
 char	savename[256];
 
-void G_LoadGame (char* name) 
-{ 
+void G_LoadGame (char* name)
+{
     M_StringCopy(savename, name, sizeof(savename));
-    gameaction = ga_loadgame; 
-} 
- 
-#define VERSIONSIZE		16 
+    gameaction = ga_loadgame;
+}
+
+#define VERSIONSIZE		16
 
 
-void G_DoLoadGame (void) 
+void G_DoLoadGame (void)
 {
     int savedleveltime;
-	 
-    gameaction = ga_nothing; 
-	 
+
+    gameaction = ga_nothing;
+
     save_stream = fopen(savename, "rb");
 
     if (save_stream == NULL)
@@ -1567,36 +1422,31 @@ void G_DoLoadGame (void)
     }
 
     savedleveltime = leveltime;
-    
-                         
-    G_InitNew (gameskill, gameepisode, gamemap); 
- 
+
+
+    G_InitNew (gameskill, gameepisode, gamemap);
+
     leveltime = savedleveltime;
 
-                                      
-    P_UnArchivePlayers (); 
-    P_UnArchiveWorld (); 
-    P_UnArchiveThinkers (); 
-    P_UnArchiveSpecials (); 
- 
+
+    P_UnArchivePlayers ();
+    P_UnArchiveWorld ();
+    P_UnArchiveThinkers ();
+    P_UnArchiveSpecials ();
+
     if (!P_ReadSaveGameEOF())
 	I_Error ("Bad savegame");
 
     fclose(save_stream);
-    
+
     if (setsizeneeded)
     	R_ExecuteSetViewSize ();
-    
-                                            
-    R_FillBackScreen (); 
-} 
- 
 
-  
-             
-                           
-                                        
-  
+
+    R_FillBackScreen ();
+}
+
+
 void
 G_SaveGame
 ( int	slot,
@@ -1607,8 +1457,8 @@ G_SaveGame
     sendsave = true;
 }
 
-void G_DoSaveGame (void) 
-{ 
+void G_DoSaveGame (void)
+{
     char *savegame_file;
     char *temp_savegame_file;
     char *recovery_savegame_file;
@@ -1617,16 +1467,13 @@ void G_DoSaveGame (void)
     temp_savegame_file = P_TempSaveGameFile();
     savegame_file = P_SaveGameFile(savegameslot);
 
-                                                                        
-                                                                    
-                                                                    
-                                                               
+
     save_stream = fopen(temp_savegame_file, "wb");
 
     if (save_stream == NULL)
     {
-                                                                        
-                                                                       
+
+
         recovery_savegame_file = M_TempFile("recovery.dsg");
         save_stream = fopen(recovery_savegame_file, "wb");
         if (save_stream == NULL)
@@ -1639,77 +1486,66 @@ void G_DoSaveGame (void)
     savegame_error = false;
 
     P_WriteSaveGameHeader(savedescription);
- 
-    P_ArchivePlayers (); 
-    P_ArchiveWorld (); 
-    P_ArchiveThinkers (); 
-    P_ArchiveSpecials (); 
-	 
+
+    P_ArchivePlayers ();
+    P_ArchiveWorld ();
+    P_ArchiveThinkers ();
+    P_ArchiveSpecials ();
+
     P_WriteSaveGameEOF();
-	 
-                                                                
-                                                                  
+
 
     if (vanilla_savegame_limit && ftell(save_stream) > SAVEGAMESIZE)
     {
         I_Error ("Savegame buffer overrun");
     }
-    
-                                          
+
 
     fclose(save_stream);
 
     if (recovery_savegame_file != NULL)
     {
-                                                                   
-                                                                   
-                         
+
+
         I_Error("Failed to open savegame file '%s' for writing.\n"
                 "But your game has been saved to '%s' for recovery.",
                 temp_savegame_file, recovery_savegame_file);
     }
 
-                                                                    
-                                                                 
 
     remove(savegame_file);
     rename(temp_savegame_file, savegame_file);
-    
+
     gameaction = ga_nothing;
     M_StringCopy(savedescription, "", sizeof(savedescription));
 
     players[consoleplayer].message = DEH_String(GGSAVED);
 
-                                            
-    R_FillBackScreen ();	
-} 
- 
 
-  
-            
-                                                      
-                                                               
-  
-skill_t	d_skill; 
-int     d_episode; 
-int     d_map; 
- 
+    R_FillBackScreen ();
+}
+
+
+skill_t	d_skill;
+int     d_episode;
+int     d_map;
+
 void
 G_DeferedInitNew
 ( skill_t	skill,
   int		episode,
-  int		map) 
-{ 
-    d_skill = skill; 
-    d_episode = episode; 
-    d_map = map; 
-    gameaction = ga_newgame; 
-} 
-
-
-void G_DoNewGame (void) 
+  int		map)
 {
-    demoplayback = false; 
+    d_skill = skill;
+    d_episode = episode;
+    d_map = map;
+    gameaction = ga_newgame;
+}
+
+
+void G_DoNewGame (void)
+{
+    demoplayback = false;
     netdemo = false;
     netgame = false;
     deathmatch = false;
@@ -1718,9 +1554,9 @@ void G_DoNewGame (void)
     fastparm = false;
     nomonsters = false;
     consoleplayer = 0;
-    G_InitNew (d_skill, d_episode, d_map); 
-    gameaction = ga_nothing; 
-} 
+    G_InitNew (d_skill, d_episode, d_map);
+    gameaction = ga_nothing;
+}
 
 
 void
@@ -1738,35 +1574,6 @@ G_InitNew
 	S_ResumeSound ();
     }
 
-      
-                                                                     
-                                                                       
-                                                                      
-                                                              
-                                       
-
-                                                             
-                                                        
-                                  
-                    
-                  
-
-                             
-     
-                      
-             
-     
-                                     
-     
-                      
-                                                     
-     
-        
-     
-                      
-             
-     
-      
 
     if (skill > sk_nightmare)
 	skill = sk_nightmare;
@@ -1826,11 +1633,11 @@ G_InitNew
 	mobjinfo[MT_TROOPSHOT].speed = 10*FRACUNIT;
     }
 
-                                                            
+
     for (i=0 ; i<MAXPLAYERS ; i++)
 	players[i].playerstate = PST_REBORN;
 
-    usergame = true;                                              
+    usergame = true;
     paused = false;
     demoplayback = false;
     automapactive = false;
@@ -1841,15 +1648,6 @@ G_InitNew
 
     viewactive = true;
 
-                          
-      
-                                                                
-                                                                 
-      
-                                                                     
-                                                                
-                                                                 
-                                                                    
 
     if (gamemode == commercial)
     {
@@ -1874,7 +1672,7 @@ G_InitNew
           case 3:
             skytexturename = "SKY3";
             break;
-          case 4:                              
+          case 4:
             skytexturename = "SKY4";
             break;
         }
@@ -1889,24 +1687,20 @@ G_InitNew
 }
 
 
-  
-                  
-   
 #define DEMOMARKER		0x80
 
 
-void G_ReadDemoTiccmd (ticcmd_t* cmd) 
-{ 
-    if (*demo_p == DEMOMARKER) 
+void G_ReadDemoTiccmd (ticcmd_t* cmd)
+{
+    if (*demo_p == DEMOMARKER)
     {
-	                           
-	G_CheckDemoStatus (); 
-	return; 
-    } 
-    cmd->forwardmove = ((signed char)*demo_p++); 
-    cmd->sidemove = ((signed char)*demo_p++); 
 
-                                                                 
+	G_CheckDemoStatus ();
+	return;
+    }
+    cmd->forwardmove = ((signed char)*demo_p++);
+    cmd->sidemove = ((signed char)*demo_p++);
+
 
     if (longtics)
     {
@@ -1915,13 +1709,12 @@ void G_ReadDemoTiccmd (ticcmd_t* cmd)
     }
     else
     {
-        cmd->angleturn = ((unsigned char) *demo_p++)<<8; 
+        cmd->angleturn = ((unsigned char) *demo_p++)<<8;
     }
 
-    cmd->buttons = (unsigned char)*demo_p++; 
-} 
+    cmd->buttons = (unsigned char)*demo_p++;
+}
 
-                                                                
 
 static void IncreaseDemoBuffer(void)
 {
@@ -1930,21 +1723,18 @@ static void IncreaseDemoBuffer(void)
     byte *new_demop;
     int new_length;
 
-                            
 
     current_length = demoend - demobuffer;
-    
-                                           
+
+
     new_length = current_length * 2;
-    
+
     new_demobuffer = Z_Malloc(new_length, PU_STATIC, 0);
     new_demop = new_demobuffer + (demo_p - demobuffer);
 
-                             
 
     memcpy(new_demobuffer, demobuffer, current_length);
 
-                                                                         
 
     Z_Free(demobuffer);
 
@@ -1953,20 +1743,19 @@ static void IncreaseDemoBuffer(void)
     demoend = demobuffer + new_length;
 }
 
-void G_WriteDemoTiccmd (ticcmd_t* cmd) 
-{ 
+void G_WriteDemoTiccmd (ticcmd_t* cmd)
+{
     byte *demo_start;
 
-    if (gamekeydown[key_demo_quit])                                            
-	G_CheckDemoStatus (); 
+    if (gamekeydown[key_demo_quit])
+	G_CheckDemoStatus ();
 
     demo_start = demo_p;
 
-    *demo_p++ = cmd->forwardmove; 
-    *demo_p++ = cmd->sidemove; 
+    *demo_p++ = cmd->forwardmove;
+    *demo_p++ = cmd->sidemove;
 
-                                                              
- 
+
     if (longtics)
     {
         *demo_p++ = (cmd->angleturn & 0xff);
@@ -1974,39 +1763,34 @@ void G_WriteDemoTiccmd (ticcmd_t* cmd)
     }
     else
     {
-        *demo_p++ = cmd->angleturn >> 8; 
+        *demo_p++ = cmd->angleturn >> 8;
     }
 
-    *demo_p++ = cmd->buttons; 
+    *demo_p++ = cmd->buttons;
 
-                              
+
     demo_p = demo_start;
 
     if (demo_p > demoend - 16)
     {
         if (vanilla_demo_limit)
         {
-                             
-            G_CheckDemoStatus (); 
-            return; 
+
+            G_CheckDemoStatus ();
+            return;
         }
         else
         {
-                                                     
-                            
+
 
             IncreaseDemoBuffer();
         }
-    } 
-	
-    G_ReadDemoTiccmd (cmd);                                             
-} 
- 
- 
- 
-  
-               
-  
+    }
+
+    G_ReadDemoTiccmd (cmd);
+}
+
+
 void G_RecordDemo (char *name)
 {
     size_t demoname_size;
@@ -2019,24 +1803,17 @@ void G_RecordDemo (char *name)
     M_snprintf(demoname, demoname_size, "%s.lmp", name);
     maxsize = 0x20000;
 
-       
-                  
-                     
-               
-      
-                                         
-      
 
     i = M_CheckParmWithArgs("-maxdemo", 1);
     if (i)
 	maxsize = atoi(myargv[i+1])*1024;
-    demobuffer = Z_Malloc (maxsize,PU_STATIC,NULL); 
+    demobuffer = Z_Malloc (maxsize,PU_STATIC,NULL);
     demoend = demobuffer + maxsize;
-	
-    demorecording = true; 
-} 
 
-                                                                            
+    demorecording = true;
+}
+
+
 int G_VanillaVersionCode(void)
 {
     switch (gameversion)
@@ -2050,31 +1827,24 @@ int G_VanillaVersionCode(void)
         case exe_doom_1_8:
             return 108;
         case exe_doom_1_9:
-        default:                                             
+        default:
             return 109;
     }
 }
 
-void G_BeginRecording (void) 
-{ 
-    int             i; 
+void G_BeginRecording (void)
+{
+    int             i;
 
-       
-                     
-      
-                                                 
-      
 
     longtics = M_CheckParm("-longtics") != 0;
 
-                                                          
 
     lowres_turn = !longtics;
-    
+
     demo_p = demobuffer;
-	
-                                                
- 
+
+
     if (longtics)
     {
         *demo_p++ = DOOM_191_VERSION;
@@ -2084,33 +1854,28 @@ void G_BeginRecording (void)
         *demo_p++ = G_VanillaVersionCode();
     }
 
-    *demo_p++ = gameskill; 
-    *demo_p++ = gameepisode; 
-    *demo_p++ = gamemap; 
-    *demo_p++ = deathmatch; 
+    *demo_p++ = gameskill;
+    *demo_p++ = gameepisode;
+    *demo_p++ = gamemap;
+    *demo_p++ = deathmatch;
     *demo_p++ = respawnparm;
     *demo_p++ = fastparm;
     *demo_p++ = nomonsters;
     *demo_p++ = consoleplayer;
-	 
-    for (i=0 ; i<MAXPLAYERS ; i++) 
-	*demo_p++ = playeringame[i]; 		 
-} 
- 
 
-  
-              
-  
+    for (i=0 ; i<MAXPLAYERS ; i++)
+	*demo_p++ = playeringame[i];
+}
 
-char*	defdemoname; 
- 
-void G_DeferedPlayDemo (char* name) 
-{ 
-    defdemoname = name; 
-    gameaction = ga_playdemo; 
-} 
 
-                                              
+char*	defdemoname;
+
+void G_DeferedPlayDemo (char* name)
+{
+    defdemoname = name;
+    gameaction = ga_playdemo;
+}
+
 
 static char *DemoVersionDescription(int version)
 {
@@ -2134,8 +1899,6 @@ static char *DemoVersionDescription(int version)
             break;
     }
 
-                                                                         
-                                                                
 
     if (version >= 0 && version <= 4)
     {
@@ -2149,14 +1912,14 @@ static char *DemoVersionDescription(int version)
     }
 }
 
-void G_DoPlayDemo (void) 
-{ 
-    skill_t skill; 
-    int             i, episode, map; 
+void G_DoPlayDemo (void)
+{
+    skill_t skill;
+    int             i, episode, map;
     int demoversion;
-	 
-    gameaction = ga_nothing; 
-    demobuffer = demo_p = W_CacheLumpName (defdemoname, PU_STATIC); 
+
+    gameaction = ga_nothing;
+    demobuffer = demo_p = W_CacheLumpName (defdemoname, PU_STATIC);
 
     demoversion = *demo_p++;
 
@@ -2166,7 +1929,7 @@ void G_DoPlayDemo (void)
     }
     else if (demoversion == DOOM_191_VERSION)
     {
-                                                             
+
         longtics = true;
     }
     else
@@ -2180,22 +1943,22 @@ void G_DoPlayDemo (void)
                                   "/info/patches.php\n"
                         "    This appears to be %s.";
 
-                                                               
+
         printf(message, demoversion, G_VanillaVersionCode(),
                          DemoVersionDescription(demoversion));
     }
-    
-    skill = *demo_p++; 
-    episode = *demo_p++; 
-    map = *demo_p++; 
+
+    skill = *demo_p++;
+    episode = *demo_p++;
+    map = *demo_p++;
     deathmatch = *demo_p++;
     respawnparm = *demo_p++;
     fastparm = *demo_p++;
     nomonsters = *demo_p++;
     consoleplayer = *demo_p++;
-	
-    for (i=0 ; i<MAXPLAYERS ; i++) 
-	playeringame[i] = *demo_p++; 
+
+    for (i=0 ; i<MAXPLAYERS ; i++)
+	playeringame[i] = *demo_p++;
 
     if (playeringame[1] || M_CheckParm("-solo-net") > 0
                         || M_CheckParm("-netdemo") > 0)
@@ -2204,57 +1967,41 @@ void G_DoPlayDemo (void)
 	netdemo = true;
     }
 
-                                              
+
     precache = false;
-    G_InitNew (skill, episode, map); 
-    precache = true; 
-    starttime = I_GetTime (); 
+    G_InitNew (skill, episode, map);
+    precache = true;
+    starttime = I_GetTime ();
 
-    usergame = false; 
-    demoplayback = true; 
-} 
+    usergame = false;
+    demoplayback = true;
+}
 
-  
-              
-  
-void G_TimeDemo (char* name) 
+
+void G_TimeDemo (char* name)
 {
-       
-                
-      
-                                             
-      
 
-    nodrawers = M_CheckParm ("-nodraw"); 
 
-    timingdemo = true; 
-    singletics = true; 
+    nodrawers = M_CheckParm ("-nodraw");
 
-    defdemoname = name; 
-    gameaction = ga_playdemo; 
-} 
- 
- 
-   
-                    
-  
-                    
-  
-                                                                           
-                                                         
-                    
-   
- 
-boolean G_CheckDemoStatus (void) 
-{ 
-    int             endtime; 
-	 
-    if (timingdemo) 
-    { 
+    timingdemo = true;
+    singletics = true;
+
+    defdemoname = name;
+    gameaction = ga_playdemo;
+}
+
+
+boolean G_CheckDemoStatus (void)
+{
+    int             endtime;
+
+    if (timingdemo)
+    {
         int realtics;
         int fps100;
 
-	endtime = I_GetTime (); 
+	endtime = I_GetTime ();
         realtics = endtime - starttime;
         fps100 = realtics > 0 ? gametic * TICRATE * 100 / realtics : 0;
 
@@ -2263,12 +2010,12 @@ boolean G_CheckDemoStatus (void)
 
 	I_Error ("timed %i gametics in %i realtics (%i.%02i fps)",
                  gametic, realtics, fps100 / 100, fps100 % 100);
-    } 
-	 
-    if (demoplayback) 
-    { 
+    }
+
+    if (demoplayback)
+    {
         W_ReleaseLumpName(defdemoname);
-	demoplayback = false; 
+	demoplayback = false;
 	netdemo = false;
 	netgame = false;
 	deathmatch = false;
@@ -2277,26 +2024,23 @@ boolean G_CheckDemoStatus (void)
 	fastparm = false;
 	nomonsters = false;
 	consoleplayer = 0;
-        
-        if (singledemo) 
-            I_Quit (); 
-        else 
-            D_AdvanceDemo (); 
 
-	return true; 
-    } 
- 
-    if (demorecording) 
-    { 
-	*demo_p++ = DEMOMARKER; 
-	M_WriteFile (demoname, demobuffer, demo_p - demobuffer); 
-	Z_Free (demobuffer); 
-	demorecording = false; 
-	I_Error ("Demo %s recorded",demoname); 
-    } 
-	 
-    return false; 
-} 
- 
- 
- 
+        if (singledemo)
+            I_Quit ();
+        else
+            D_AdvanceDemo ();
+
+	return true;
+    }
+
+    if (demorecording)
+    {
+	*demo_p++ = DEMOMARKER;
+	M_WriteFile (demoname, demobuffer, demo_p - demobuffer);
+	Z_Free (demobuffer);
+	demorecording = false;
+	I_Error ("Demo %s recorded",demoname);
+    }
+
+    return false;
+}
