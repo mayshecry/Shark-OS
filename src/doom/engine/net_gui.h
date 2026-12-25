@@ -1,21 +1,3 @@
-  
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-                                                  
-  
-                                                                     
-                     
-  
 
 
 #ifndef NET_GUI_H
@@ -25,5 +7,4 @@
 
 extern void NET_WaitForLaunch(void);
 
-#endif                        
-
+#endif
