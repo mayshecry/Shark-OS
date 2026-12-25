@@ -19,7 +19,6 @@ size = max(64, (used >> 20) + 16) << 20
 with volume.open('wb') as f:
     f.truncate(size)
 subprocess.run(['mformat', '-i', volume, '-F', '-H', '2048', '-v', 'SHARKOS', '::'], check=True)
-# Do not duplicate the ISO-only El Torito images in the installed ESP.
 import tempfile
 with tempfile.TemporaryDirectory(dir=work) as tmp:
     tree = Path(tmp) / 'esp'
