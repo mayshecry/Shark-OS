@@ -1,25 +1,3 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                           
-                                                    
-                     
-  
-
-
-
 
 
 #include <stdlib.h>
@@ -36,18 +14,13 @@
 #include "r_sky.h"
 
 
-
-
-
-                                             
-#define FIELDOFVIEW		2048	
-
+#define FIELDOFVIEW		2048
 
 
 int			viewangleoffset;
 
-                                       
-int			validcount = 1;		
+
+int			validcount = 1;
 
 
 lighttable_t*		fixedcolormap;
@@ -60,8 +33,8 @@ fixed_t			centerxfrac;
 fixed_t			centeryfrac;
 fixed_t			projection;
 
-                              
-int			framecount;	
+
+int			framecount;
 
 int			sscount;
 int			linecount;
@@ -78,32 +51,24 @@ fixed_t			viewsin;
 
 player_t*		viewplayer;
 
-                    
-int			detailshift;	
 
-  
-                            
-  
+int			detailshift;
+
+
 angle_t			clipangle;
 
-                                                    
-                                                        
-                                                 
-                                                   
+
 int			viewangletox[FINEANGLES/2];
 
-                                                    
-                                                     
-                                
+
 angle_t			xtoviewangle[SCREENWIDTH+1];
 
 lighttable_t*		scalelight[LIGHTLEVELS][MAXLIGHTSCALE];
 lighttable_t*		scalelightfixed[MAXLIGHTSCALE];
 lighttable_t*		zlight[LIGHTLEVELS][MAXLIGHTZ];
 
-                               
-int			extralight;			
 
+int			extralight;
 
 
 void (*colfunc) (void);
@@ -113,12 +78,6 @@ void (*transcolfunc) (void);
 void (*spanfunc) (void);
 
 
-
-  
-                  
-                      
-                                     
-  
 void
 R_AddPointToBox
 ( int		x,
@@ -136,12 +95,6 @@ R_AddPointToBox
 }
 
 
-  
-                
-                           
-                                        
-                                      
-  
 int
 R_PointOnSide
 ( fixed_t	x,
@@ -152,31 +105,31 @@ R_PointOnSide
     fixed_t	dy;
     fixed_t	left;
     fixed_t	right;
-	
+
     if (!node->dx)
     {
 	if (x <= node->x)
 	    return node->dy > 0;
-	
+
 	return node->dy < 0;
     }
     if (!node->dy)
     {
 	if (y <= node->y)
 	    return node->dx < 0;
-	
+
 	return node->dx > 0;
     }
-	
+
     dx = (x - node->x);
     dy = (y - node->y);
-	
-                                                     
+
+
     if ( (node->dy ^ node->dx ^ dx ^ dy)&0x80000000 )
     {
 	if  ( (node->dy ^ dx) & 0x80000000 )
 	{
-	                         
+
 	    return 1;
 	}
 	return 0;
@@ -184,14 +137,14 @@ R_PointOnSide
 
     left = FixedMul ( node->dy>>FRACBITS , dx );
     right = FixedMul ( dy , node->dx>>FRACBITS );
-	
+
     if (right < left)
     {
-	             
+
 	return 0;
     }
-                
-    return 1;			
+
+    return 1;
 }
 
 
@@ -209,37 +162,37 @@ R_PointOnSegSide
     fixed_t	dy;
     fixed_t	left;
     fixed_t	right;
-	
+
     lx = line->v1->x;
     ly = line->v1->y;
-	
+
     ldx = line->v2->x - lx;
     ldy = line->v2->y - ly;
-	
+
     if (!ldx)
     {
 	if (x <= lx)
 	    return ldy > 0;
-	
+
 	return ldy < 0;
     }
     if (!ldy)
     {
 	if (y <= ly)
 	    return ldx < 0;
-	
+
 	return ldx > 0;
     }
-	
+
     dx = (x - lx);
     dy = (y - ly);
-	
-                                                     
+
+
     if ( (ldy ^ ldx ^ dx ^ dy)&0x80000000 )
     {
 	if  ( (ldy ^ dx) & 0x80000000 )
 	{
-	                         
+
 	    return 1;
 	}
 	return 0;
@@ -247,109 +200,95 @@ R_PointOnSegSide
 
     left = FixedMul ( ldy>>FRACBITS , dx );
     right = FixedMul ( dy , ldx>>FRACBITS );
-	
+
     if (right < left)
     {
-	             
+
 	return 0;
     }
-                
-    return 1;			
+
+    return 1;
 }
-
-
-  
-                 
-                                                    
-                                                 
-                                                   
-                                                   
-                                                   
-                       
-
-  
-
-
 
 
 angle_t
 R_PointToAngle
 ( fixed_t	x,
   fixed_t	y )
-{	
+{
     x -= viewx;
     y -= viewy;
-    
+
     if ( (!x) && (!y) )
 	return 0;
 
     if (x>= 0)
     {
-	        
+
 	if (y>= 0)
 	{
-	            
+
 
 	    if (x>y)
 	    {
-		           
+
 		return tantoangle[ SlopeDiv(y,x)];
 	    }
 	    else
 	    {
-		           
+
 		return ANG90-1-tantoangle[ SlopeDiv(x,y)];
 	    }
 	}
 	else
 	{
-	          
+
 	    y = -y;
 
 	    if (x>y)
 	    {
-		           
+
 		return -tantoangle[SlopeDiv(y,x)];
 	    }
 	    else
 	    {
-		           
+
 		return ANG270+tantoangle[ SlopeDiv(x,y)];
 	    }
 	}
     }
     else
     {
-	      
+
 	x = -x;
 
 	if (y>= 0)
 	{
-	            
+
 	    if (x>y)
 	    {
-		           
+
 		return ANG180-1-tantoangle[ SlopeDiv(y,x)];
 	    }
 	    else
 	    {
-		           
+
 		return ANG90+ tantoangle[ SlopeDiv(x,y)];
 	    }
 	}
 	else
 	{
-	          
+
 	    y = -y;
 
 	    if (x>y)
 	    {
-		           
+
 		return ANG180+tantoangle[ SlopeDiv(y,x)];
 	    }
 	    else
 	    {
-		            
+
 		return ANG270-1-tantoangle[ SlopeDiv(x,y)];
 	    }
 	}
@@ -364,10 +303,10 @@ R_PointToAngle2
   fixed_t	y1,
   fixed_t	x2,
   fixed_t	y2 )
-{	
+{
     viewx = x1;
     viewy = y1;
-    
+
     return R_PointToAngle (x2, y2);
 }
 
@@ -383,10 +322,10 @@ R_PointToDist
     fixed_t	temp;
     fixed_t	dist;
     fixed_t     frac;
-	
+
     dx = abs(x - viewx);
     dy = abs(y - viewy);
-	
+
     if (dy>dx)
     {
 	temp = dx;
@@ -394,7 +333,6 @@ R_PointToDist
 	dy = temp;
     }
 
-                              
 
     if (dx != 0)
     {
@@ -404,31 +342,25 @@ R_PointToDist
     {
 	frac = 0;
     }
-	
+
     angle = (tantoangle[frac>>DBITS]+ANG90) >> ANGLETOFINESHIFT;
 
-                    
-    dist = FixedDiv (dx, finesine[angle] );	
-	
+
+    dist = FixedDiv (dx, finesine[angle] );
+
     return dist;
 }
 
 
-
-
-  
-                     
-  
 void R_InitPointToAngle (void)
 {
-                                         
+
 #if 0
     int	i;
     long	t;
     float	f;
-  
-                                  
-  
+
+
     for (i=0 ; i<=SLOPERANGE ; i++)
     {
 	f = atan( (float)i/SLOPERANGE )/(3.141592657*2);
@@ -439,13 +371,6 @@ void R_InitPointToAngle (void)
 }
 
 
-  
-                         
-                                    
-                                          
-                       
-                                        
-  
 fixed_t R_ScaleFromGlobalAngle (angle_t visangle)
 {
     fixed_t		scale;
@@ -456,15 +381,15 @@ fixed_t R_ScaleFromGlobalAngle (angle_t visangle)
     fixed_t		num;
     int			den;
 
-             
+
 #if 0
 {
     fixed_t		dist;
     fixed_t		z;
     fixed_t		sinv;
     fixed_t		cosv;
-	
-    sinv = finesine[(visangle-rw_normalangle)>>ANGLETOFINESHIFT];	
+
+    sinv = finesine[(visangle-rw_normalangle)>>ANGLETOFINESHIFT];
     dist = FixedDiv (rw_distance, sinv);
     cosv = finecosine[(viewangle-visangle)>>ANGLETOFINESHIFT];
     z = abs(FixedMul (dist, cosv));
@@ -476,8 +401,8 @@ fixed_t R_ScaleFromGlobalAngle (angle_t visangle)
     anglea = ANG90 + (visangle-viewangle);
     angleb = ANG90 + (visangle-rw_normalangle);
 
-                                      
-    sinea = finesine[anglea>>ANGLETOFINESHIFT];	
+
+    sinea = finesine[anglea>>ANGLETOFINESHIFT];
     sineb = finesine[angleb>>ANGLETOFINESHIFT];
     num = FixedMul(projection,sineb)<<detailshift;
     den = FixedMul(rw_distance,sinea);
@@ -493,25 +418,21 @@ fixed_t R_ScaleFromGlobalAngle (angle_t visangle)
     }
     else
 	scale = 64*FRACUNIT;
-	
+
     return scale;
 }
 
 
-
-  
-               
-  
 void R_InitTables (void)
 {
-                                        
+
 #if 0
     int		i;
     float	a;
     float	fv;
     int		t;
-    
-                              
+
+
     for (i=0 ; i<FINEANGLES/2 ; i++)
     {
 	a = (i-FINEANGLES/4+0.5)*PI*2/FINEANGLES;
@@ -519,11 +440,11 @@ void R_InitTables (void)
 	t = fv;
 	finetangent[i] = t;
     }
-    
-                     
+
+
     for (i=0 ; i<5*FINEANGLES/4 ; i++)
     {
-	                      
+
 	a = (i+0.5)*PI*2/FINEANGLES;
 	t = FRACUNIT*sin (a);
 	finesine[i] = t;
@@ -533,26 +454,17 @@ void R_InitTables (void)
 }
 
 
-
-  
-                       
-  
 void R_InitTextureMapping (void)
 {
     int			i;
     int			x;
     int			t;
     fixed_t		focallength;
-    
-                                                  
-                                                  
-                             
-      
-                       
-                                                 
+
+
     focallength = FixedDiv (centerxfrac,
 			    finetangent[FINEANGLES/4+FIELDOFVIEW/2] );
-	
+
     for (i=0 ; i<FINEANGLES/2 ; i++)
     {
 	if (finetangent[i] > FRACUNIT*2)
@@ -571,10 +483,8 @@ void R_InitTextureMapping (void)
 	}
 	viewangletox[i] = t;
     }
-    
-                                                      
-                                                      
-                        
+
+
     for (x=0;x<=viewwidth;x++)
     {
 	i = 0;
@@ -582,29 +492,23 @@ void R_InitTextureMapping (void)
 	    i++;
 	xtoviewangle[x] = (i<<ANGLETOFINESHIFT)-ANG90;
     }
-    
-                                                      
+
+
     for (i=0 ; i<FINEANGLES/2 ; i++)
     {
 	t = FixedMul (finetangent[i], focallength);
 	t = centerx - t;
-	
+
 	if (viewangletox[i] == -1)
 	    viewangletox[i] = 0;
 	else if (viewangletox[i] == viewwidth+1)
 	    viewangletox[i]  = viewwidth;
     }
-	
+
     clipangle = xtoviewangle[0];
 }
 
 
-
-  
-                    
-                               
-                                                        
-  
 #define DISTMAP		2
 
 void R_InitLightTables (void)
@@ -612,11 +516,10 @@ void R_InitLightTables (void)
     int		i;
     int		j;
     int		level;
-    int		startmap; 	
+    int		startmap;
     int		scale;
-    
-                                        
-                                              
+
+
     for (i=0 ; i< LIGHTLEVELS ; i++)
     {
 	startmap = ((LIGHTLEVELS-1-i)*2)*NUMCOLORMAPS/LIGHTLEVELS;
@@ -625,7 +528,7 @@ void R_InitLightTables (void)
 	    scale = FixedDiv ((SCREENWIDTH/2*FRACUNIT), (j+1)<<LIGHTZSHIFT);
 	    scale >>= LIGHTSCALESHIFT;
 	    level = startmap - scale/DISTMAP;
-	    
+
 	    if (level < 0)
 		level = 0;
 
@@ -638,13 +541,6 @@ void R_InitLightTables (void)
 }
 
 
-
-  
-                
-                                      
-                                                   
-                                            
-  
 boolean		setsizeneeded;
 int		setblocks;
 int		setdetail;
@@ -661,9 +557,6 @@ R_SetViewSize
 }
 
 
-  
-                       
-  
 void R_ExecuteSetViewSize (void)
 {
     fixed_t	cosadj;
@@ -671,7 +564,7 @@ void R_ExecuteSetViewSize (void)
     int		i;
     int		j;
     int		level;
-    int		startmap; 	
+    int		startmap;
 
     setsizeneeded = false;
 
@@ -685,10 +578,10 @@ void R_ExecuteSetViewSize (void)
 	scaledviewwidth = setblocks*32;
 	viewheight = (setblocks*168/10)&~7;
     }
-    
+
     detailshift = setdetail;
     viewwidth = scaledviewwidth>>detailshift;
-	
+
     centery = viewheight/2;
     centerx = viewwidth/2;
     centerxfrac = centerx<<FRACBITS;
@@ -711,40 +604,39 @@ void R_ExecuteSetViewSize (void)
     }
 
     R_InitBuffer (scaledviewwidth, viewheight);
-	
+
     R_InitTextureMapping ();
-    
-                     
+
+
     pspritescale = FRACUNIT*viewwidth/SCREENWIDTH;
     pspriteiscale = FRACUNIT*SCREENWIDTH/viewwidth;
-    
-                     
+
+
     for (i=0 ; i<viewwidth ; i++)
 	screenheightarray[i] = viewheight;
-    
-             
+
+
     for (i=0 ; i<viewheight ; i++)
     {
 	dy = ((i-viewheight/2)<<FRACBITS)+FRACUNIT/2;
 	dy = abs(dy);
 	yslope[i] = FixedDiv ( (viewwidth<<detailshift)/2*FRACUNIT, dy);
     }
-	
+
     for (i=0 ; i<viewwidth ; i++)
     {
 	cosadj = abs(finecosine[xtoviewangle[i]>>ANGLETOFINESHIFT]);
 	distscale[i] = FixedDiv (FRACUNIT,cosadj);
     }
-    
-                                        
-                                           
+
+
     for (i=0 ; i< LIGHTLEVELS ; i++)
     {
 	startmap = ((LIGHTLEVELS-1-i)*2)*NUMCOLORMAPS/LIGHTLEVELS;
 	for (j=0 ; j<MAXLIGHTSCALE ; j++)
 	{
 	    level = startmap - j*SCREENWIDTH/(viewwidth<<detailshift)/DISTMAP;
-	    
+
 	    if (level < 0)
 		level = 0;
 
@@ -757,13 +649,6 @@ void R_ExecuteSetViewSize (void)
 }
 
 
-
-  
-         
-  
-
-
-
 void R_Init (void)
 {
     R_InitData ();
@@ -771,7 +656,7 @@ void R_Init (void)
     R_InitPointToAngle ();
     printf (".");
     R_InitTables ();
-                                                                   
+
     printf (".");
 
     R_SetViewSize (screenblocks, detailLevel);
@@ -782,14 +667,11 @@ void R_Init (void)
     R_InitSkyMap ();
     R_InitTranslationTables ();
     printf (".");
-	
+
     framecount = 0;
 }
 
 
-  
-                     
-  
 subsector_t*
 R_PointInSubsector
 ( fixed_t	x,
@@ -799,10 +681,10 @@ R_PointInSubsector
     int		side;
     int		nodenum;
 
-                                         
-    if (!numnodes)				
+
+    if (!numnodes)
 	return subsectors;
-		
+
     nodenum = numnodes-1;
 
     while (! (nodenum & NF_SUBSECTOR) )
@@ -811,19 +693,15 @@ R_PointInSubsector
 	side = R_PointOnSide (x, y, node);
 	nodenum = node->children[side];
     }
-	
+
     return &subsectors[nodenum & ~NF_SUBSECTOR];
 }
 
 
-
-  
-               
-  
 void R_SetupFrame (player_t* player)
-{		
+{
     int		i;
-    
+
     viewplayer = player;
     viewx = player->mo->x;
     viewy = player->mo->y;
@@ -831,18 +709,18 @@ void R_SetupFrame (player_t* player)
     extralight = player->extralight;
 
     viewz = player->viewz;
-    
+
     viewsin = finesine[viewangle>>ANGLETOFINESHIFT];
     viewcos = finecosine[viewangle>>ANGLETOFINESHIFT];
-	
+
     sscount = 0;
-	
+
     if (player->fixedcolormap)
     {
 	fixedcolormap =
 	    colormaps
 	    + player->fixedcolormap*256*sizeof(lighttable_t);
-	
+
 	walllights = scalelightfixed;
 
 	for (i=0 ; i<MAXLIGHTSCALE ; i++)
@@ -850,42 +728,38 @@ void R_SetupFrame (player_t* player)
     }
     else
 	fixedcolormap = 0;
-		
+
     framecount++;
     validcount++;
 }
 
 
-
-  
-               
-  
 void R_RenderPlayerView (player_t* player)
-{	
+{
     R_SetupFrame (player);
 
-                     
+
     R_ClearClipSegs ();
     R_ClearDrawSegs ();
     R_ClearPlanes ();
     R_ClearSprites ();
-    
-                                      
+
+
     NetUpdate ();
 
-                                             
+
     R_RenderBSPNode (numnodes-1);
-    
-                                      
+
+
     NetUpdate ();
-    
+
     R_DrawPlanes ();
-    
-                                      
+
+
     NetUpdate ();
-    
+
     R_DrawMasked ();
 
-                                      
-    NetUpdate ();				
+
+    NetUpdate ();
 }
