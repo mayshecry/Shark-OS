@@ -1,19 +1,4 @@
-  
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-  
-                               
-  
+
 
 #ifndef DEH_STR_H
 #define DEH_STR_H
@@ -22,7 +7,6 @@
 
 #include "doomfeatures.h"
 
-                                                                
 
 #ifdef FEATURE_DEHACKED
 
@@ -43,5 +27,4 @@ void DEH_AddStringReplacement(char *from_text, char *to_text);
 
 #endif
 
-#endif                        
-
+#endif
