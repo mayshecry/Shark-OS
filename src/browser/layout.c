@@ -36,8 +36,6 @@ static br_image_t images[BR_MAX_IMAGES];
 static int image_count = 0;
 
 
-
-
 static size_t originals_used;
 static size_t img_arena_used = 0;
 
