@@ -11,8 +11,6 @@ by_content={};rom={}
 for kind,flags,off,va,pa,fs,ms,align in segments:
  if kind!=1 or flags&2 or pa<base or pa+fs>rw:continue
  assert (pa-base)%512==0
- # Leave the final page literal: a linker build-id note can share the
- # final ELF sector but sits after the runtime immutable-data boundary.
  for i in range(0,max(0,(fs // 4096 - 1)*4096),512):
     sector=elf[off+i:off+i+512];idx=(pa+i-base)//512;by_content[sector]=0x80000000|idx;rom[idx]=sector
 zero=bytes(512);by_content[zero]=0;literal=[];refs=bytearray();checksum=0
