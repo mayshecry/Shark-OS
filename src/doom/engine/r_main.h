@@ -1,20 +1,3 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                   
-  
 
 
 #ifndef __R_MAIN__
@@ -24,17 +7,11 @@
 #include "r_data.h"
 
 
-
-
-  
-               
-  
 extern fixed_t		viewcos;
 extern fixed_t		viewsin;
 
 extern int		viewwindowx;
 extern int		viewwindowy;
-
 
 
 extern int		centerx;
@@ -50,14 +27,6 @@ extern int		linecount;
 extern int		loopcount;
 
 
-  
-                
-                                         
-                                                       
-  
-
-                      
-                              
 #define LIGHTLEVELS	        16
 #define LIGHTSEGSHIFT	         4
 
@@ -74,31 +43,20 @@ extern int		extralight;
 extern lighttable_t*	fixedcolormap;
 
 
-                                           
-                                                  
 #define NUMCOLORMAPS		32
 
 
-                          
-                
-                     
-extern	int		detailshift;	
+extern	int		detailshift;
 
 
-  
-                                                         
-                                  
-  
 extern void		(*colfunc) (void);
 extern void		(*transcolfunc) (void);
 extern void		(*basecolfunc) (void);
 extern void		(*fuzzcolfunc) (void);
-                               
+
 extern void		(*spanfunc) (void);
 
 
-  
-                     
 int
 R_PointOnSide
 ( fixed_t	x,
@@ -143,18 +101,12 @@ R_AddPointToBox
   fixed_t*	box );
 
 
-
-  
-                                            
-  
-
-                      
 void R_RenderPlayerView (player_t *player);
 
-                          
+
 void R_Init (void);
 
-                         
+
 void R_SetViewSize (int blocks, int detail);
 
 #endif
