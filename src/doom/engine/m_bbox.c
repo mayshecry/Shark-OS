@@ -1,29 +1,6 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                        
-                     
-                       
-                   
-  
-
 
 
 #include "m_bbox.h"
-
-
 
 
 void M_ClearBox (fixed_t *box)
@@ -47,8 +24,3 @@ M_AddToBox
     else if (y>box[BOXTOP])
 	box[BOXTOP] = y;
 }
-
-
-
-
-
