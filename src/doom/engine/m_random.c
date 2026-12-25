@@ -1,25 +1,4 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                     
-  
 
-  
-           
-                         
-  
 
 static const unsigned char rndtable[256] = {
     0,   8, 109, 220, 222, 241, 149, 107,  75, 248, 254, 140,  16,  66 ,
@@ -46,7 +25,7 @@ static const unsigned char rndtable[256] = {
 int	rndindex = 0;
 int	prndindex = 0;
 
-                              
+
 int P_Random (void)
 {
     prndindex = (prndindex+1)&0xff;
