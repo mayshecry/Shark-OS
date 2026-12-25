@@ -1,5 +1,7 @@
 #include "kernel.h"
 #include "plugin_manager.h"
+extern void syslog_write(const char* subsystem, const char* message) __attribute__((weak));
+extern void sysinfo_refresh(void) __attribute__((weak));
 
 static plugin_t g_plugins[MAX_PLUGINS];
 static int g_plugin_count = 0;
@@ -13,6 +15,7 @@ void plugin_manager_init(void) {
     memset(g_plugins, 0, sizeof(g_plugins));
 
     plugin_auto_detect();
+    if (sysinfo_refresh) sysinfo_refresh();
 }
 
 int plugin_load(const char* plugin_name) {
@@ -37,6 +40,8 @@ int plugin_load(const char* plugin_name) {
     plugin->loaded = 1;
 
     g_plugin_count++;
+    if (syslog_write) { char msg[96]; strcpy(msg, "loaded "); strcat(msg, plugin_name); syslog_write("plugin", msg); }
+    if (sysinfo_refresh) sysinfo_refresh();
     return plugin->id;
 }
 
@@ -55,6 +60,8 @@ int plugin_unload(uint32_t plugin_id) {
     }
 
     plugin->loaded = 0;
+    if (syslog_write) { char msg[96]; strcpy(msg, "unloaded "); strcat(msg, plugin->name); syslog_write("plugin", msg); }
+    if (sysinfo_refresh) sysinfo_refresh();
     return 0;
 }
 
@@ -114,6 +121,8 @@ int plugin_register_builtin(const char* name, plugin_init_t init,
     plugin->auto_detected = 0;
 
     g_plugin_count++;
+    if (syslog_write) { char msg[96]; strcpy(msg, "registered "); strcat(msg, name); syslog_write("plugin", msg); }
+    if (sysinfo_refresh) sysinfo_refresh();
     return plugin->id;
 }
 
@@ -193,6 +202,8 @@ int plugin_load_dynamic(const char* plugin_name, const char* elf_data, int data_
     }
 
     g_plugin_count++;
+    if (syslog_write) syslog_write("plugin", "loaded dynamic ELF");
+    if (sysinfo_refresh) sysinfo_refresh();
     return plugin->id;
 }
 
