@@ -3,7 +3,6 @@
 Strip comments from C/H sources without touching string or character literals.
 
 Handles // line comments, /* block comments */ and preserves line structure so
-#line-visible offsets and diffs stay readable.
 
     python3 tools/strip_comments.py FILE [FILE...]
     python3 tools/strip_comments.py --check FILE
