@@ -1,19 +1,4 @@
-  
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                   
-  
+
 
 #include <stdio.h>
 #include <string.h>
@@ -29,15 +14,12 @@
 
 #ifdef __DJGPP__
 #include <go32.h>
-#endif              
+#endif
 
 
 #define ENDOOM_W 80
 #define ENDOOM_H 25
 
-   
-                                                            
-  
 
 void I_Endoom(byte *endoom_data)
 {
@@ -46,13 +28,11 @@ void I_Endoom(byte *endoom_data)
     int y;
     int indent;
 
-                              
 
     TXT_Init();
     I_InitWindowTitle();
     I_InitWindowIcon();
 
-                                          
 
     screendata = TXT_GetScreenData();
 
@@ -65,7 +45,6 @@ void I_Endoom(byte *endoom_data)
                TXT_SCREEN_W * 2);
     }
 
-                          
 
     while (true)
     {
@@ -79,7 +58,6 @@ void I_Endoom(byte *endoom_data)
         TXT_Sleep(0);
     }
 
-                                 
 
     TXT_Shutdown();
 
@@ -87,15 +65,13 @@ void I_Endoom(byte *endoom_data)
 
     int y;
 
-                            
-                                                                                     
+
     for (y = 0; y < ENDOOM_H; y++) {
         puts("\n");
     }
 
-                                                                                       
+
     movedata(_my_ds(), (unsigned) endoom_data, _dos_ds, 0xB8000UL, ENDOOM_W * ENDOOM_H * 2);
 
 #endif
 }
-
