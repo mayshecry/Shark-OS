@@ -1,20 +1,4 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                                                        
-  
+
 
 #include "doomfeatures.h"
 #include "d_iwad.h"
@@ -24,8 +8,6 @@
 #include "w_wad.h"
 #include "z_zone.h"
 
-                                                                 
-                                               
 
 boolean W_ParseCommandLine(void)
 {
@@ -34,16 +16,6 @@ boolean W_ParseCommandLine(void)
 
 #ifdef FEATURE_WAD_MERGE
 
-                                                                      
-                      
-
-       
-                   
-                    
-      
-                                                                       
-                                                            
-      
 
     p = M_CheckParmWithArgs("-merge", 1);
 
@@ -62,16 +34,6 @@ boolean W_ParseCommandLine(void)
         }
     }
 
-                         
-
-                           
-
-       
-                   
-                    
-      
-                                                                     
-                        
 
     p = M_CheckParmWithArgs("-nwtmerge", 1);
 
@@ -89,16 +51,7 @@ boolean W_ParseCommandLine(void)
             W_NWTDashMerge(filename);
         }
     }
-    
-                
 
-       
-                   
-                    
-      
-                                                                     
-                                                                 
-      
 
     p = M_CheckParmWithArgs("-af", 1);
 
@@ -117,13 +70,6 @@ boolean W_ParseCommandLine(void)
         }
     }
 
-       
-                   
-                    
-      
-                                                                  
-                                                                      
-      
 
     p = M_CheckParmWithArgs("-as", 1);
 
@@ -141,12 +87,6 @@ boolean W_ParseCommandLine(void)
         }
     }
 
-       
-                   
-                    
-      
-                                               
-      
 
     p = M_CheckParmWithArgs("-aa", 1);
 
@@ -167,19 +107,13 @@ boolean W_ParseCommandLine(void)
 
 #endif
 
-       
-                   
-               
-      
-                                     
-      
 
     p = M_CheckParmWithArgs ("-file", 1);
     if (p)
     {
-	                                            
-	                                                
-	modifiedgame = true;                              
+
+
+	modifiedgame = true;
 	while (++p != myargc && myargv[p][0] != '-')
         {
             char *filename;
@@ -191,8 +125,6 @@ boolean W_ParseCommandLine(void)
         }
     }
 
-                         
 
     return modifiedgame;
 }
-
