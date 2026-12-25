@@ -6,4 +6,4 @@
 
 boolean mus2mid(MEMFILE *musinput, MEMFILE *midioutput);
 
-#endif                        
+#endif
