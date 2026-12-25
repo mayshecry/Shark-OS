@@ -1,47 +1,12 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                 
-                                  
-                               
-  
-                                       
-                                                  
-                                  
-  
-                                      
-                                      
-                                                    
-  
-                                     
-                                                 
-   
-      
+
 
 #include "tables.h"
 
-                                                                        
-                                                                            
-                                                                        
-                                                                          
-                                                  
 
 int SlopeDiv(unsigned int num, unsigned int den)
 {
     unsigned ans;
-    
+
     if (den < 512)
     {
         return SLOPERANGE;
@@ -2125,7 +2090,7 @@ const angle_t tantoangle[2049] =
     536870912
 };
 
-                                 
+
 const byte gammatable[5][256] =
 {
     {
@@ -2224,4 +2189,3 @@ const byte gammatable[5][256] =
         247,248,248,249,249,250,250,251,251,252,252,253,254,254,255,255
     }
 };
-
