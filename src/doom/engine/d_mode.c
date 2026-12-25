@@ -1,27 +1,8 @@
-  
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-  
-               
-                                                                        
-          
-  
+
 
 #include "doomtype.h"
 #include "d_mode.h"
 
-                                                           
-                          
 
 static struct
 {
@@ -45,7 +26,6 @@ static struct
     { strife,    commercial, 1, 34 },
 };
 
-                                                                        
 
 boolean D_ValidGameMode(GameMission_t mission, GameMode_t mode)
 {
@@ -67,7 +47,6 @@ boolean D_ValidEpisodeMap(GameMission_t mission, GameMode_t mode,
 {
     int i;
 
-                                        
 
     if (mission == heretic)
     {
@@ -81,9 +60,8 @@ boolean D_ValidEpisodeMap(GameMission_t mission, GameMode_t mode,
         }
     }
 
-                                                              
 
-    for (i=0; i<arrlen(valid_modes); ++i) 
+    for (i=0; i<arrlen(valid_modes); ++i)
     {
         if (mission == valid_modes[i].mission
          && mode == valid_modes[i].mode)
@@ -93,12 +71,10 @@ boolean D_ValidEpisodeMap(GameMission_t mission, GameMode_t mode,
         }
     }
 
-                                       
 
     return false;
 }
 
-                                                                   
 
 int D_GetNumEpisodes(GameMission_t mission, GameMode_t mode)
 {
@@ -114,7 +90,6 @@ int D_GetNumEpisodes(GameMission_t mission, GameMode_t mode)
     return episode - 1;
 }
 
-                          
 
 static struct {
     GameMission_t mission;
@@ -136,7 +111,6 @@ boolean D_ValidGameVersion(GameMission_t mission, GameVersion_t version)
 {
     int i;
 
-                                                   
 
     if (mission == doom2 || mission == pack_plut || mission == pack_tnt
      || mission == pack_hacx || mission == pack_chex)
@@ -144,9 +118,9 @@ boolean D_ValidGameVersion(GameMission_t mission, GameVersion_t version)
         mission = doom;
     }
 
-    for (i=0; i<arrlen(valid_versions); ++i) 
+    for (i=0; i<arrlen(valid_versions); ++i)
     {
-        if (valid_versions[i].mission == mission 
+        if (valid_versions[i].mission == mission
          && valid_versions[i].version == version)
         {
             return true;
@@ -156,7 +130,6 @@ boolean D_ValidGameVersion(GameMission_t mission, GameVersion_t version)
     return false;
 }
 
-                                                                
 
 boolean D_IsEpisodeMap(GameMission_t mission)
 {
@@ -206,4 +179,3 @@ char *D_GameMissionString(GameMission_t mission)
             return "strife";
     }
 }
-
