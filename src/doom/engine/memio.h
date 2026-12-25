@@ -1,24 +1,11 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
+
 
 #ifndef MEMIO_H
 #define MEMIO_H
 
 typedef struct _MEMFILE MEMFILE;
 
-typedef enum 
+typedef enum
 {
 	MEM_SEEK_SET,
 	MEM_SEEK_CUR,
@@ -34,5 +21,4 @@ void mem_fclose(MEMFILE *stream);
 long mem_ftell(MEMFILE *stream);
 int mem_fseek(MEMFILE *stream, signed long offset, mem_rel_t whence);
 
-#endif                      
-	  
+#endif
