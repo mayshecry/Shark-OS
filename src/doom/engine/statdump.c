@@ -1,23 +1,4 @@
-   
 
-                                    
-
-                                                              
-                                                            
-                                                               
-                                                       
-
-                                                                
-                                                               
-                                                              
-                                             
-
-   
-
-                                                                      
-                  
-
-   
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,13 +10,13 @@
 
 #include "statdump.h"
 
-                              
+
 static const int doom1_par_times[] =
 {
     30, 75, 120, 90, 165, 180, 180, 30, 165,
 };
 
-                                
+
 static const int doom2_par_times[] =
 {
     30, 90, 120, 120, 90, 150, 120, 120, 270,
@@ -43,7 +24,7 @@ static const int doom2_par_times[] =
 
 #if ORIGCODE
 
-                    
+
 static const char *player_colors[] =
 {
     "Green", "Indigo", "Brown", "Red"
@@ -51,7 +32,6 @@ static const char *player_colors[] =
 
 #endif
 
-                                                            
 
 #define MAX_CAPTURES 32
 static wbstartstruct_t captured_stats[MAX_CAPTURES];
@@ -63,10 +43,6 @@ static GameMission_t discovered_gamemission = none;
 
 #if ORIGCODE
 
-                                                                      
-                                                                     
-                                                                    
-                                                               
 
 static void DiscoverGamemode(wbstartstruct_t *stats, int num_stats)
 {
@@ -83,7 +59,6 @@ static void DiscoverGamemode(wbstartstruct_t *stats, int num_stats)
     {
         level = stats[i].last;
 
-                                                   
 
         if (stats[i].epsd > 0)
         {
@@ -91,8 +66,6 @@ static void DiscoverGamemode(wbstartstruct_t *stats, int num_stats)
             return;
         }
 
-                                                             
-                                
 
         if (level >= 9)
         {
@@ -100,8 +73,6 @@ static void DiscoverGamemode(wbstartstruct_t *stats, int num_stats)
             return;
         }
 
-                                                                 
-                              
 
         partime = stats[i].partime;
 
@@ -125,7 +96,6 @@ static void DiscoverGamemode(wbstartstruct_t *stats, int num_stats)
 
 #if ORIGCODE
 
-                                                                     
 
 static int GetNumPlayers(wbstartstruct_t *stats)
 {
@@ -162,10 +132,6 @@ static void PrintPercentage(FILE *stream, int amount, int total)
     {
         fprintf(stream, "%i / %i", amount, total);
 
-                                                                    
-                                                                      
-                                                                   
-                  
 
         fprintf(stream, " (%i%%)", (short) (amount * 100) / total);
     }
@@ -175,7 +141,6 @@ static void PrintPercentage(FILE *stream, int amount, int total)
 
 #if ORIGCODE
 
-                                             
 
 static void PrintPlayerStats(FILE *stream, wbstartstruct_t *stats,
         int player_num)
@@ -185,19 +150,16 @@ static void PrintPlayerStats(FILE *stream, wbstartstruct_t *stats,
     fprintf(stream, "Player %i (%s):\n", player_num + 1,
             player_colors[player_num]);
 
-                          
 
     fprintf(stream, "\tKills: ");
     PrintPercentage(stream, player->skills, stats->maxkills);
     fprintf(stream, "\n");
 
-                          
 
     fprintf(stream, "\tItems: ");
     PrintPercentage(stream, player->sitems, stats->maxitems);
     fprintf(stream, "\n");
 
-                            
 
     fprintf(stream, "\tSecrets: ");
     PrintPercentage(stream, player->ssecret, stats->maxsecret);
@@ -208,7 +170,6 @@ static void PrintPlayerStats(FILE *stream, wbstartstruct_t *stats,
 
 #if ORIGCODE
 
-                                        
 
 static void PrintFragsTable(FILE *stream, wbstartstruct_t *stats)
 {
@@ -216,7 +177,6 @@ static void PrintFragsTable(FILE *stream, wbstartstruct_t *stats)
 
     fprintf(stream, "Frags:\n");
 
-                      
 
     fprintf(stream, "\t\t");
 
@@ -235,7 +195,6 @@ static void PrintFragsTable(FILE *stream, wbstartstruct_t *stats)
 
     fprintf(stream, "\t\t-------------------------------- VICTIMS\n");
 
-                     
 
     for (y=0; y<MAXPLAYERS; ++y)
     {
@@ -267,7 +226,6 @@ static void PrintFragsTable(FILE *stream, wbstartstruct_t *stats)
 
 #if ORIGCODE
 
-                                                                     
 
 static void PrintLevelName(FILE *stream, int episode, int level)
 {
@@ -284,7 +242,7 @@ static void PrintLevelName(FILE *stream, int episode, int level)
             break;
         default:
         case none:
-            fprintf(stream, "E%iM%i / MAP%02i\n", 
+            fprintf(stream, "E%iM%i / MAP%02i\n",
                     episode + 1, level + 1, level + 1);
             break;
     }
@@ -296,7 +254,6 @@ static void PrintLevelName(FILE *stream, int episode, int level)
 
 #if ORIGCODE
 
-                                                             
 
 static void PrintStats(FILE *stream, wbstartstruct_t *stats)
 {
@@ -346,14 +303,6 @@ void StatDump(void)
     FILE *dumpfile;
     int i;
 
-       
-                       
-                      
-      
-                                                                      
-                                                                       
-                                                                   
-      
 
     i = M_CheckParmWithArgs("-statdump", 1);
 
@@ -361,12 +310,9 @@ void StatDump(void)
     {
         printf("Statistics captured for %i level(s)\n", num_captured_stats);
 
-                                                                      
-                                                 
 
         DiscoverGamemode(captured_stats, num_captured_stats);
 
-                                                
 
         if (strcmp(myargv[i + 1], "-") != 0)
         {
@@ -389,4 +335,3 @@ void StatDump(void)
     }
 #endif
 }
-
