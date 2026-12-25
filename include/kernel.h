@@ -220,7 +220,7 @@ void terminal_capture_begin(char* buf, uint8_t* colors, int cap);
 void terminal_capture_end(void);
 
 extern bool terminal_in_desktop_window;
-extern int desktop_terminal_cols;                                              
+extern int desktop_terminal_cols;
 
 #define terminal_row     (panes[active_pane].row)
 #define terminal_column  (panes[active_pane].col)
@@ -294,6 +294,8 @@ typedef struct {
 int strcmp(const char* s1, const char* s2);
 int strcasecmp(const char* s1, const char* s2);
 char* strcpy(char* dest, const char* src);
+char* strcat(char* dest, const char* src);
+int memcmp(const void* a, const void* b, size_t n);
 char* strchr(const char* s, int c);
 char* strstr(const char* haystack, const char* needle);
 void* memcpy(void* dest, const void* src, size_t n);
