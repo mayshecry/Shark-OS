@@ -1,17 +1,3 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
 
 
 #include <stdlib.h>
@@ -43,11 +29,10 @@
 
 int vanilla_keyboard_mapping = 1;
 
-                                   
 
 static int shiftdown = 0;
 
-                                                             
+
 static const char at_to_doom[] =
 {
                0x00,
@@ -79,7 +64,7 @@ static const char at_to_doom[] =
                '[',
                ']',
                KEY_ENTER,
-               KEY_FIRE,                 
+               KEY_FIRE,
                'a',
                's',
                'd',
@@ -121,20 +106,20 @@ static const char at_to_doom[] =
                KEY_F10,
                KEY_NUMLOCK,
                0x0,
-               0x0,                         
-               0x0,                       
-               0x0,                         
-               0x0,                    
-               0x0,                         
-               0x0,                    
-               0x0,                          
-               0x0,                    
-               0x0,                        
-               0x0,                         
-               0x0,                         
-               0x0,                        
-               0x0,                        
-               0x0,                                           
+               0x0,
+               0x0,
+               0x0,
+               0x0,
+               0x0,
+               0x0,
+               0x0,
+               0x0,
+               0x0,
+               0x0,
+               0x0,
+               0x0,
+               0x0,
+               0x0,
                0x0,
                0x0,
                0x0,
@@ -177,45 +162,44 @@ static const char at_to_doom[] =
                0x0,
                0x0,
                0x0,
-               KEY_FIRE,             
+               KEY_FIRE,
 };
 
-                                                                     
-                                                   
+
 static const char shiftxform[] =
 {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
     11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
     21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
     31, ' ', '!', '"', '#', '$', '%', '&',
-    '"',           
+    '"',
     '(', ')', '*', '+',
-    '<',           
-    '_',           
-    '>',           
-    '?',           
-    ')',           
-    '!',           
-    '@',           
-    '#',           
-    '$',           
-    '%',           
-    '^',           
-    '&',           
-    '*',           
-    '(',           
-    ':',
-    ':',           
     '<',
-    '+',           
+    '_',
+    '>',
+    '?',
+    ')',
+    '!',
+    '@',
+    '#',
+    '$',
+    '%',
+    '^',
+    '&',
+    '*',
+    '(',
+    ':',
+    ':',
+    '<',
+    '+',
     '>', '?', '@',
     'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N',
     'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
-    '[',           
-    '!',                                                
-    ']',           
+    '[',
+    '!',
+    ']',
     '"', '_',
-    '\'',           
+    '\'',
     'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N',
     'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
     '{', '|', '}', '~', 127
@@ -226,24 +210,14 @@ static unsigned char TranslateKey(unsigned char key)
 {
 	return key;
 
-	  
-                                 
-                               
-        
-                   
-   
 
-              
-                            
 }
 
-                                                                
 
 static unsigned char GetTypedChar(unsigned char key)
 {
     key = TranslateKey(key);
 
-                                                         
 
     if (shiftdown > 0)
     {
@@ -282,17 +256,16 @@ void I_GetEvent(void)
     int pressed;
     unsigned char key;
 
-    
+
 	while (DG_GetKey(&pressed, &key))
     {
         UpdateShiftStatus(pressed, key);
 
-                        
-        
+
         if (pressed)
         {
-                                                                 
-                                      
+
+
             event.type = ev_keydown;
             event.data1 = TranslateKey(key);
             event.data2 = GetTypedChar(key);
@@ -307,11 +280,6 @@ void I_GetEvent(void)
             event.type = ev_keyup;
             event.data1 = TranslateKey(key);
 
-                                                              
-                                                                
-                                                               
-                                                          
-                                                
 
             event.data2 = 0;
 
@@ -324,18 +292,8 @@ void I_GetEvent(void)
     }
 
 
-                  
-                                 
-                                      
-                                                 
-                                                                    
-                                                                     
-                                    
-                      
-                  
 }
 
 void I_InitInput(void)
 {
 }
-
