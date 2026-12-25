@@ -1,4 +1,5 @@
 #include "kernel.h"
+#include "sysinfo.h"
 #include "store.h"
 #include "ata.h"
 #include "plugin_manager.h"
@@ -31,6 +32,8 @@ void lite_kmain(void) {
             strcpy(current_dir->name, "sharkuser");
     }
     ata_report_files();
+    sysinfo_init();
+    syslog_write("boot", "lite shell started");
     tiling_enabled = false;
     terminal_initialize();
     terminal_clear();
@@ -78,6 +81,10 @@ void lite_kmain(void) {
     extern int fnaf_plugin_command(int argc, char** argv);
     int fnaf_id2 = plugin_register_builtin("fnaf", fnaf_plugin_init, fnaf_plugin_cleanup, fnaf_plugin_command);
     if(fnaf_id2>=0) plugin_unload((uint32_t)fnaf_id2);
+    extern int desktop_tool_init(void);
+    extern void desktop_tool_cleanup(void);
+    extern int desktop_tool_command(int argc, char** argv);
+    plugin_register_builtin("desktop_tool", desktop_tool_init, desktop_tool_cleanup, desktop_tool_command);
 
     pane_count = 1;
     active_pane = 0;
