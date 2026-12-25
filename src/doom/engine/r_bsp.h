@@ -1,25 +1,7 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                              
-  
 
 
 #ifndef __R_BSP__
 #define __R_BSP__
-
 
 
 extern seg_t*		curline;
@@ -33,8 +15,8 @@ extern int		rw_stopx;
 
 extern boolean		segtextured;
 
-                                           
-extern boolean		markfloor;		
+
+extern boolean		markfloor;
 extern boolean		markceiling;
 
 extern boolean		skymap;
@@ -50,7 +32,6 @@ extern lighttable_t**	dscalelight;
 typedef void (*drawfunc_t) (int start, int stop);
 
 
-       
 void R_ClearClipSegs (void);
 void R_ClearDrawSegs (void);
 
