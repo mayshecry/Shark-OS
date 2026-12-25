@@ -1,19 +1,4 @@
-  
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                           
-  
+
 
 #ifndef NET_SDL_H
 #define NET_SDL_H
@@ -22,5 +7,4 @@
 
 extern net_module_t net_sdl_module;
 
-#endif                        
-
+#endif
