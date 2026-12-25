@@ -1,21 +1,3 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                              
-                                  
-  
 
 
 #include <stdlib.h>
@@ -24,9 +6,6 @@
 #include "doomtype.h"
 #include "sounds.h"
 
-  
-                                  
-  
 
 #define MUSIC(name) \
     { name, 0, NULL, NULL }
@@ -100,13 +79,9 @@ musicinfo_t S_music[] =
     MUSIC("ultima"),
     MUSIC("read_m"),
     MUSIC("dm2ttl"),
-    MUSIC("dm2int") 
+    MUSIC("dm2int")
 };
 
-
-  
-                                
-  
 
 #define SOUND(name, priority) \
   { NULL, name, priority, NULL, -1, -1, 0, 0, -1, NULL }
@@ -115,7 +90,7 @@ musicinfo_t S_music[] =
 
 sfxinfo_t S_sfx[] =
 {
-                                                  
+
   SOUND("none",   0),
   SOUND("pistol", 64),
   SOUND("shotgn", 64),
@@ -226,4 +201,3 @@ sfxinfo_t S_sfx[] =
   SOUND("skeatk", 70),
   SOUND("radio",  60),
 };
-
