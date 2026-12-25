@@ -1,19 +1,3 @@
-  
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                                       
-  
 
 
 #ifndef __D_IWAD__
@@ -49,4 +33,3 @@ char *D_SuggestGameName(GameMission_t mission, GameMode_t mode);
 void D_CheckCorrectIWAD(GameMission_t mission);
 
 #endif
-
