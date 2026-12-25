@@ -1,20 +1,3 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                                   
-  
 
 
 #ifndef __D_ITEMS__
@@ -23,8 +6,6 @@
 #include "doomdef.h"
 
 
-
-                                              
 typedef struct
 {
     ammotype_t	ammo;
