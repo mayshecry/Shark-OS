@@ -1,19 +1,4 @@
-  
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-  
-                                           
-  
+
 
 #ifndef DEH_MISC_H
 #define DEH_MISC_H
@@ -39,26 +24,25 @@
 
 #ifdef FEATURE_DEHACKED
 
-extern int deh_initial_health;             
-extern int deh_initial_bullets;            
-extern int deh_max_health;                 
-extern int deh_max_armor;                  
-extern int deh_green_armor_class;          
-extern int deh_blue_armor_class;           
-extern int deh_max_soulsphere;             
-extern int deh_soulsphere_health;          
-extern int deh_megasphere_health;          
-extern int deh_god_mode_health;            
-extern int deh_idfa_armor;                 
-extern int deh_idfa_armor_class;           
-extern int deh_idkfa_armor;                
-extern int deh_idkfa_armor_class;          
-extern int deh_bfg_cells_per_shot;         
-extern int deh_species_infighting;           
+extern int deh_initial_health;
+extern int deh_initial_bullets;
+extern int deh_max_health;
+extern int deh_max_armor;
+extern int deh_green_armor_class;
+extern int deh_blue_armor_class;
+extern int deh_max_soulsphere;
+extern int deh_soulsphere_health;
+extern int deh_megasphere_health;
+extern int deh_god_mode_health;
+extern int deh_idfa_armor;
+extern int deh_idfa_armor_class;
+extern int deh_idkfa_armor;
+extern int deh_idkfa_armor_class;
+extern int deh_bfg_cells_per_shot;
+extern int deh_species_infighting;
 
 #else
 
-                                             
 
 #define deh_initial_health      DEH_DEFAULT_INITIAL_HEALTH
 #define deh_initial_bullets     DEH_DEFAULT_INITIAL_BULLETS
@@ -79,5 +63,4 @@ extern int deh_species_infighting;
 
 #endif
 
-#endif                         
-
+#endif
