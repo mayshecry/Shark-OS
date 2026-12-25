@@ -1,22 +1,3 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                           
-                                       
-  
-
 
 
 #include <math.h>
@@ -44,10 +25,6 @@
 void	P_SpawnMapThing (mapthing_t*	mthing);
 
 
-  
-                             
-                                           
-  
 int		numvertexes;
 vertex_t*	vertexes;
 
@@ -71,37 +48,22 @@ side_t*		sides;
 
 static int      totallines;
 
-           
-                                         
-                                     
-                     
-                                       
-                                
-  
-                 
+
 int		bmapwidth;
-int		bmapheight;	                    
-short*		blockmap;	                      
-                                    
-short*		blockmaplump;		
-                      
+int		bmapheight;
+short*		blockmap;
+
+short*		blockmaplump;
+
 fixed_t		bmaporgx;
 fixed_t		bmaporgy;
-                   
-mobj_t**	blocklinks;		
+
+mobj_t**	blocklinks;
 
 
-         
-                            
-                                          
-                             
-                                        
-                                 
-  
 byte*		rejectmatrix;
 
 
-                                                   
 #define MAX_DEATHMATCH_STARTS	10
 
 mapthing_t	deathmatchstarts[MAX_DEATHMATCH_STARTS];
@@ -109,12 +71,6 @@ mapthing_t*	deathmatch_p;
 mapthing_t	playerstarts[MAXPLAYERS];
 
 
-
-
-
-  
-                 
-  
 void P_LoadVertexes (int lump)
 {
     byte*		data;
@@ -122,34 +78,30 @@ void P_LoadVertexes (int lump)
     mapvertex_t*	ml;
     vertex_t*		li;
 
-                                 
-                                                 
+
     numvertexes = W_LumpLength (lump) / sizeof(mapvertex_t);
 
-                                       
-    vertexes = Z_Malloc (numvertexes*sizeof(vertex_t),PU_LEVEL,0);	
 
-                            
+    vertexes = Z_Malloc (numvertexes*sizeof(vertex_t),PU_LEVEL,0);
+
+
     data = W_CacheLumpNum (lump, PU_STATIC);
-	
+
     ml = (mapvertex_t *)data;
     li = vertexes;
 
-                                           
-                                        
+
     for (i=0 ; i<numvertexes ; i++, li++, ml++)
     {
 	li->x = SHORT(ml->x)<<FRACBITS;
 	li->y = SHORT(ml->y)<<FRACBITS;
     }
 
-                          
+
     W_ReleaseLumpNum(lump);
 }
 
-  
-                         
-  
+
 sector_t* GetSectorAtNullAddress(void)
 {
     static boolean null_sector_is_initialized = false;
@@ -166,9 +118,7 @@ sector_t* GetSectorAtNullAddress(void)
     return &null_sector;
 }
 
-  
-             
-  
+
 void P_LoadSegs (int lump)
 {
     byte*		data;
@@ -179,12 +129,12 @@ void P_LoadSegs (int lump)
     int			linedef;
     int			side;
     int                 sidenum;
-	
+
     numsegs = W_LumpLength (lump) / sizeof(mapseg_t);
-    segs = Z_Malloc (numsegs*sizeof(seg_t),PU_LEVEL,0);	
+    segs = Z_Malloc (numsegs*sizeof(seg_t),PU_LEVEL,0);
     memset (segs, 0, numsegs*sizeof(seg_t));
     data = W_CacheLumpNum (lump,PU_STATIC);
-	
+
     ml = (mapseg_t *)data;
     li = segs;
     for (i=0 ; i<numsegs ; i++, li++, ml++)
@@ -205,11 +155,6 @@ void P_LoadSegs (int lump)
         {
             sidenum = ldef->sidenum[side ^ 1];
 
-                                                                         
-                                                                    
-                                                                          
-                                                                       
-                     
 
             if (sidenum < 0 || sidenum >= numsides)
             {
@@ -225,55 +170,48 @@ void P_LoadSegs (int lump)
 	    li->backsector = 0;
         }
     }
-	
+
     W_ReleaseLumpNum(lump);
 }
 
 
-  
-                   
-  
 void P_LoadSubsectors (int lump)
 {
     byte*		data;
     int			i;
     mapsubsector_t*	ms;
     subsector_t*	ss;
-	
+
     numsubsectors = W_LumpLength (lump) / sizeof(mapsubsector_t);
-    subsectors = Z_Malloc (numsubsectors*sizeof(subsector_t),PU_LEVEL,0);	
+    subsectors = Z_Malloc (numsubsectors*sizeof(subsector_t),PU_LEVEL,0);
     data = W_CacheLumpNum (lump,PU_STATIC);
-	
+
     ms = (mapsubsector_t *)data;
     memset (subsectors,0, numsubsectors*sizeof(subsector_t));
     ss = subsectors;
-    
+
     for (i=0 ; i<numsubsectors ; i++, ss++, ms++)
     {
 	ss->numlines = SHORT(ms->numsegs);
 	ss->firstline = SHORT(ms->firstseg);
     }
-	
+
     W_ReleaseLumpNum(lump);
 }
 
 
-
-  
-                
-  
 void P_LoadSectors (int lump)
 {
     byte*		data;
     int			i;
     mapsector_t*	ms;
     sector_t*		ss;
-	
+
     numsectors = W_LumpLength (lump) / sizeof(mapsector_t);
-    sectors = Z_Malloc (numsectors*sizeof(sector_t),PU_LEVEL,0);	
+    sectors = Z_Malloc (numsectors*sizeof(sector_t),PU_LEVEL,0);
     memset (sectors, 0, numsectors*sizeof(sector_t));
     data = W_CacheLumpNum (lump,PU_STATIC);
-	
+
     ms = (mapsector_t *)data;
     ss = sectors;
     for (i=0 ; i<numsectors ; i++, ss++, ms++)
@@ -287,14 +225,11 @@ void P_LoadSectors (int lump)
 	ss->tag = SHORT(ms->tag);
 	ss->thinglist = NULL;
     }
-	
+
     W_ReleaseLumpNum(lump);
 }
 
 
-  
-              
-  
 void P_LoadNodes (int lump)
 {
     byte*	data;
@@ -303,14 +238,14 @@ void P_LoadNodes (int lump)
     int		k;
     mapnode_t*	mn;
     node_t*	no;
-	
+
     numnodes = W_LumpLength (lump) / sizeof(mapnode_t);
-    nodes = Z_Malloc (numnodes*sizeof(node_t),PU_LEVEL,0);	
+    nodes = Z_Malloc (numnodes*sizeof(node_t),PU_LEVEL,0);
     data = W_CacheLumpNum (lump,PU_STATIC);
-	
+
     mn = (mapnode_t *)data;
     no = nodes;
-    
+
     for (i=0 ; i<numnodes ; i++, no++, mn++)
     {
 	no->x = SHORT(mn->x)<<FRACBITS;
@@ -324,14 +259,11 @@ void P_LoadNodes (int lump)
 		no->bbox[j][k] = SHORT(mn->bbox[j][k])<<FRACBITS;
 	}
     }
-	
+
     W_ReleaseLumpNum(lump);
 }
 
 
-  
-               
-  
 void P_LoadThings (int lump)
 {
     byte               *data;
@@ -343,27 +275,27 @@ void P_LoadThings (int lump)
 
     data = W_CacheLumpNum (lump,PU_STATIC);
     numthings = W_LumpLength (lump) / sizeof(mapthing_t);
-	
+
     mt = (mapthing_t *)data;
     for (i=0 ; i<numthings ; i++, mt++)
     {
 	spawn = true;
 
-	                                                 
+
 	if (gamemode != commercial)
 	{
 	    switch (SHORT(mt->type))
 	    {
-	      case 68:	              
-	      case 64:	           
-	      case 88:	             
-	      case 89:	               
-	      case 69:	              
-	      case 67:	           
-	      case 71:	                 
-	      case 65:	                        
-	      case 66:	           
-	      case 84:	          
+	      case 68:
+	      case 64:
+	      case 88:
+	      case 89:
+	      case 69:
+	      case 67:
+	      case 71:
+	      case 65:
+	      case 66:
+	      case 84:
 		spawn = false;
 		break;
 	    }
@@ -371,13 +303,13 @@ void P_LoadThings (int lump)
 	if (spawn == false)
 	    break;
 
-	                             
+
 	spawnthing.x = SHORT(mt->x);
 	spawnthing.y = SHORT(mt->y);
 	spawnthing.angle = SHORT(mt->angle);
 	spawnthing.type = SHORT(mt->type);
 	spawnthing.options = SHORT(mt->options);
-	
+
 	P_SpawnMapThing(&spawnthing);
     }
 
@@ -385,10 +317,6 @@ void P_LoadThings (int lump)
 }
 
 
-  
-                 
-                                              
-  
 void P_LoadLineDefs (int lump)
 {
     byte*		data;
@@ -397,12 +325,12 @@ void P_LoadLineDefs (int lump)
     line_t*		ld;
     vertex_t*		v1;
     vertex_t*		v2;
-	
+
     numlines = W_LumpLength (lump) / sizeof(maplinedef_t);
-    lines = Z_Malloc (numlines*sizeof(line_t),PU_LEVEL,0);	
+    lines = Z_Malloc (numlines*sizeof(line_t),PU_LEVEL,0);
     memset (lines, 0, numlines*sizeof(line_t));
     data = W_CacheLumpNum (lump,PU_STATIC);
-	
+
     mld = (maplinedef_t *)data;
     ld = lines;
     for (i=0 ; i<numlines ; i++, mld++, ld++)
@@ -414,7 +342,7 @@ void P_LoadLineDefs (int lump)
 	v2 = ld->v2 = &vertexes[SHORT(mld->v2)];
 	ld->dx = v2->x - v1->x;
 	ld->dy = v2->y - v1->y;
-	
+
 	if (!ld->dx)
 	    ld->slopetype = ST_VERTICAL;
 	else if (!ld->dy)
@@ -426,7 +354,7 @@ void P_LoadLineDefs (int lump)
 	    else
 		ld->slopetype = ST_NEGATIVE;
 	}
-		
+
 	if (v1->x < v2->x)
 	{
 	    ld->bbox[BOXLEFT] = v1->x;
@@ -467,21 +395,18 @@ void P_LoadLineDefs (int lump)
 }
 
 
-  
-                 
-  
 void P_LoadSideDefs (int lump)
 {
     byte*		data;
     int			i;
     mapsidedef_t*	msd;
     side_t*		sd;
-	
+
     numsides = W_LumpLength (lump) / sizeof(mapsidedef_t);
-    sides = Z_Malloc (numsides*sizeof(side_t),PU_LEVEL,0);	
+    sides = Z_Malloc (numsides*sizeof(side_t),PU_LEVEL,0);
     memset (sides, 0, numsides*sizeof(side_t));
     data = W_CacheLumpNum (lump,PU_STATIC);
-	
+
     msd = (mapsidedef_t *)data;
     sd = sides;
     for (i=0 ; i<numsides ; i++, msd++, sd++)
@@ -498,9 +423,6 @@ void P_LoadSideDefs (int lump)
 }
 
 
-  
-                 
-  
 void P_LoadBlockMap (int lump)
 {
     int i;
@@ -509,26 +431,23 @@ void P_LoadBlockMap (int lump)
 
     lumplen = W_LumpLength(lump);
     count = lumplen / 2;
-	
+
     blockmaplump = Z_Malloc(lumplen, PU_LEVEL, NULL);
     W_ReadLump(lump, blockmaplump);
     blockmap = blockmaplump + 4;
 
-                                                       
-  
+
     for (i=0; i<count; i++)
     {
 	blockmaplump[i] = SHORT(blockmaplump[i]);
     }
-		
-                      
+
 
     bmaporgx = blockmaplump[0]<<FRACBITS;
     bmaporgy = blockmaplump[1]<<FRACBITS;
     bmapwidth = blockmaplump[2];
     bmapheight = blockmaplump[3];
-	
-                            
+
 
     count = sizeof(*blocklinks) * bmapwidth * bmapheight;
     blocklinks = Z_Malloc(count, PU_LEVEL, 0);
@@ -536,12 +455,6 @@ void P_LoadBlockMap (int lump)
 }
 
 
-
-  
-               
-                                                         
-                                          
-  
 void P_GroupLines (void)
 {
     line_t**		linebuffer;
@@ -553,8 +466,8 @@ void P_GroupLines (void)
     seg_t*		seg;
     fixed_t		bbox[4];
     int			block;
-	
-                                               
+
+
     ss = subsectors;
     for (i=0 ; i<numsubsectors ; i++, ss++)
     {
@@ -562,7 +475,7 @@ void P_GroupLines (void)
 	ss->sector = seg->sidedef->sector;
     }
 
-                                           
+
     li = lines;
     totallines = 0;
     for (i=0 ; i<numlines ; i++, li++)
@@ -577,26 +490,23 @@ void P_GroupLines (void)
 	}
     }
 
-                                         
+
     linebuffer = Z_Malloc (totallines*sizeof(line_t *), PU_LEVEL, 0);
 
     for (i=0; i<numsectors; ++i)
     {
-                                                 
+
 
         sectors[i].lines = linebuffer;
         linebuffer += sectors[i].linecount;
 
-                                                                    
-                               
 
         sectors[i].linecount = 0;
     }
 
-                              
 
     for (i=0; i<numlines; ++i)
-    { 
+    {
         li = &lines[i];
 
         if (li->frontsector != NULL)
@@ -615,9 +525,8 @@ void P_GroupLines (void)
             ++sector->linecount;
         }
     }
-    
-                                          
-	
+
+
     sector = sectors;
     for (i=0 ; i<numsectors ; i++, sector++)
     {
@@ -631,11 +540,11 @@ void P_GroupLines (void)
             M_AddToBox (bbox, li->v2->x, li->v2->y);
 	}
 
-	                                                        
+
 	sector->soundorg.x = (bbox[BOXRIGHT]+bbox[BOXLEFT])/2;
 	sector->soundorg.y = (bbox[BOXTOP]+bbox[BOXBOTTOM])/2;
-		
-	                                    
+
+
 	block = (bbox[BOXTOP]-bmaporgy+MAXRADIUS)>>MAPBLOCKSHIFT;
 	block = block >= bmapheight ? bmapheight-1 : block;
 	sector->blockbox[BOXTOP]=block;
@@ -652,11 +561,9 @@ void P_GroupLines (void)
 	block = block < 0 ? 0 : block;
 	sector->blockbox[BOXLEFT]=block;
     }
-	
+
 }
 
-                                                                  
-                                                        
 
 static void PadRejectArray(byte *array, unsigned int len)
 {
@@ -665,17 +572,15 @@ static void PadRejectArray(byte *array, unsigned int len)
     byte *dest;
     unsigned int padvalue;
 
-                                           
 
     unsigned int rejectpad[4] =
     {
-        ((totallines * 4 + 3) & ~3) + 24,            
-        0,                                                                  
-        50,                                              
-        0x1d4a11                                                  
+        ((totallines * 4 + 3) & ~3) + 24,
+        0,
+        50,
+        0x1d4a11
     };
 
-                                                             
 
     dest = array;
 
@@ -686,15 +591,12 @@ static void PadRejectArray(byte *array, unsigned int len)
         ++dest;
     }
 
-                                                               
-                                
 
     if (len > sizeof(rejectpad))
     {
         fprintf(stderr, "PadRejectArray: REJECT lump too short to pad! (%i > %i)\n",
                         len, (int) sizeof(rejectpad));
 
-                                                                              
 
         if (M_CheckParm("-reject_pad_with_ff"))
         {
@@ -714,13 +616,9 @@ static void P_LoadReject(int lumpnum)
     int minlength;
     int lumplen;
 
-                                                           
 
     minlength = (numsectors * numsectors + 7) / 8;
 
-                                                                       
-                                                                  
-                                        
 
     lumplen = W_LumpLength(lumpnum);
 
@@ -737,9 +635,7 @@ static void P_LoadReject(int lumpnum)
     }
 }
 
-  
-               
-  
+
 void
 P_SetupLevel
 ( int		episode,
@@ -750,28 +646,27 @@ P_SetupLevel
     int		i;
     char	lumpname[9];
     int		lumpnum;
-	
+
     totalkills = totalitems = totalsecret = wminfo.maxfrags = 0;
     wminfo.partime = 180;
     for (i=0 ; i<MAXPLAYERS ; i++)
     {
-	players[i].killcount = players[i].secretcount 
+	players[i].killcount = players[i].secretcount
 	    = players[i].itemcount = 0;
     }
 
-                                    
-                                   
-    players[consoleplayer].viewz = 1; 
 
-                                                          
-    S_Start ();			
+    players[consoleplayer].viewz = 1;
+
+
+    S_Start ();
 
     Z_FreeTags (PU_LEVEL, PU_PURGELEVEL-1);
 
-                           
+
     P_InitThinkers ();
-	   
-                    
+
+
     if ( gamemode == commercial)
     {
 	if (map<10)
@@ -789,10 +684,10 @@ P_SetupLevel
     }
 
     lumpnum = W_GetNumForName (lumpname);
-	
+
     leveltime = 0;
-	
-                                                
+
+
     P_LoadBlockMap (lumpnum+ML_BLOCKMAP);
     P_LoadVertexes (lumpnum+ML_VERTEXES);
     P_LoadSectors (lumpnum+ML_SECTORS);
@@ -809,8 +704,8 @@ P_SetupLevel
     bodyqueslot = 0;
     deathmatch_p = deathmatchstarts;
     P_LoadThings (lumpnum+ML_THINGS);
-    
-                                                       
+
+
     if (deathmatch)
     {
 	for (i=0 ; i<MAXPLAYERS ; i++)
@@ -819,37 +714,26 @@ P_SetupLevel
 		players[i].mo = NULL;
 		G_DeathMatchSpawnPlayer (i);
 	    }
-			
+
     }
 
-                                   
-    iquehead = iquetail = 0;		
-	
-                         
-    P_SpawnSpecials ();
-	
-                                     
-                                     
 
-                       
+    iquehead = iquetail = 0;
+
+
+    P_SpawnSpecials ();
+
+
     if (precache)
 	R_PrecacheLevel ();
 
-                                                     
 
 }
 
 
-
-  
-         
-  
 void P_Init (void)
 {
     P_InitSwitchList ();
     P_InitPicAnims ();
     R_InitSprites (sprnames);
 }
-
-
-
