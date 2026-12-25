@@ -1,5 +1,5 @@
-/* Polled, single-command AHCI for x86 identity-mapped kernels. No hotplug,
- * NCQ or ATAPI. DMA uses dedicated low physical memory, not caller pointers. */
+
+
 #include "kernel.h"
 #include "ata.h"
 #include "ata_identify.h"
@@ -59,7 +59,7 @@ static bool issue(unsigned n, unsigned op, uint64_t lba, unsigned sectors,
         asm volatile("pause");
     }
 fail:
-    port->failed=true; /* never reuse DMA storage after an uncertain completion */
+    port->failed=true;
     return false;
 }
 int ahci_probe(uint8_t bus,uint8_t slot,uint8_t fn,ata_drive_t *out,int room) {
@@ -69,7 +69,7 @@ int ahci_probe(uint8_t bus,uint8_t slot,uint8_t fn,ata_drive_t *out,int room) {
     volatile uint32_t *h=(void *)(uintptr_t)(bar&~15u);
     if(!h || h[0]==~0u || !h[4] || h[4]==~0u) return 0;
     if(h[9]&1) { h[10]|=BIT(1); if(!clear(h+10,BIT(0)|BIT(4))) return 0; }
-    h[1]=(h[1]|BIT(31)) & ~BIT(1); /* AHCI enable, polled interrupts */
+    h[1]=(h[1]|BIT(31)) & ~BIT(1);
     if(!(h[1]&BIT(31)))return 0;
     unsigned pi=h[3]; int found=0;
     for(unsigned i=0;i<32 && found<room && claimed<ATA_MAX_DRIVES;i++) {
@@ -87,7 +87,7 @@ int ahci_probe(uint8_t bus,uint8_t slot,uint8_t fn,ata_drive_t *out,int room) {
         const uint16_t *id=(void*)a->data; ata_drive_t *d=out+found;
         if(!ata_decode(id,d))continue;
         d->present=true; d->ahci=true; d->ahci_unit=n; d->port=i;
-        /* DMA, LBA48 and a supported cache flush command are required. */
+
         d->flush_cmd=(id[83]&BIT(13))?0xea:0xe7;
         d->install_supported=d->sector_bytes==512 && (id[49]&BIT(8)) &&
             (id[83]&0xc400)==0x4400 && (id[83]&(BIT(12)|BIT(13)));
