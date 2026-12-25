@@ -1,20 +1,3 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                            
-  
 
 
 #ifndef __P_LOCAL__
@@ -30,8 +13,7 @@
 #define MAXHEALTH		100
 #define VIEWHEIGHT		(41*FRACUNIT)
 
-                                       
-                           
+
 #define MAPBLOCKUNITS	128
 #define MAPBLOCKSIZE	(MAPBLOCKUNITS*FRACUNIT)
 #define MAPBLOCKSHIFT	(FRACBITS+7)
@@ -39,12 +21,9 @@
 #define MAPBTOFRAC		(MAPBLOCKSHIFT-FRACBITS)
 
 
-                                      
 #define PLAYERRADIUS	16*FRACUNIT
 
-                                                    
-                              
-                                               
+
 #define MAXRADIUS		32*FRACUNIT
 
 #define GRAVITY		FRACUNIT
@@ -54,17 +33,11 @@
 #define MELEERANGE		(64*FRACUNIT)
 #define MISSILERANGE	(32*64*FRACUNIT)
 
-                                           
+
 #define	BASETHRESHOLD	 	100
 
 
-
-  
-         
-  
-
-                                             
-extern	thinker_t	thinkercap;	
+extern	thinker_t	thinkercap;
 
 
 void P_InitThinkers (void);
@@ -72,27 +45,18 @@ void P_AddThinker (thinker_t* thinker);
 void P_RemoveThinker (thinker_t* thinker);
 
 
-  
-         
-  
 void P_SetupPsprites (player_t* curplayer);
 void P_MovePsprites (player_t* curplayer);
 void P_DropWeapon (player_t* player);
 
 
-  
-         
-  
 void	P_PlayerThink (player_t* player);
 
 
-  
-         
-  
 #define ONFLOORZ		INT_MIN
 #define ONCEILINGZ		INT_MAX
 
-                                     
+
 #define ITEMQUESIZE		128
 
 extern mapthing_t	itemrespawnque[ITEMQUESIZE];
@@ -121,27 +85,21 @@ mobj_t* P_SpawnMissile (mobj_t* source, mobj_t* dest, mobjtype_t type);
 void	P_SpawnPlayerMissile (mobj_t* source, mobjtype_t type);
 
 
-  
-          
-  
 void P_NoiseAlert (mobj_t* target, mobj_t* emmiter);
 
 
-  
-           
-  
 typedef struct
 {
     fixed_t	x;
     fixed_t	y;
     fixed_t	dx;
     fixed_t	dy;
-    
+
 } divline_t;
 
 typedef struct
 {
-    fixed_t	frac;		                   
+    fixed_t	frac;
     boolean	isaline;
     union {
 	mobj_t*	thing;
@@ -149,7 +107,6 @@ typedef struct
     }			d;
 } intercept_t;
 
-                                                                     
 
 #define MAXINTERCEPTS_ORIGINAL 128
 #define MAXINTERCEPTS          (MAXINTERCEPTS_ORIGINAL + 61)
@@ -195,12 +152,6 @@ void P_UnsetThingPosition (mobj_t* thing);
 void P_SetThingPosition (mobj_t* thing);
 
 
-  
-        
-  
-
-                                      
-                                     
 extern boolean		floatok;
 extern fixed_t		tmfloorz;
 extern fixed_t		tmceilingz;
@@ -208,13 +159,6 @@ extern fixed_t		tmceilingz;
 
 extern	line_t*		ceilingline;
 
-                                                                            
-                                                                             
-                                                                      
-                                                         
-  
-                                                                      
-                                     
 
 #define MAXSPECIALCROSS 		20
 #define MAXSPECIALCROSS_ORIGINAL	8
@@ -231,7 +175,7 @@ void 	P_UseLines (player_t* player);
 
 boolean P_ChangeSector (sector_t* sector, boolean crunch);
 
-extern mobj_t*	linetarget;	                        
+extern mobj_t*	linetarget;
 
 fixed_t
 P_AimLineAttack
@@ -254,24 +198,16 @@ P_RadiusAttack
   int		damage );
 
 
-
-  
-          
-  
-extern byte*		rejectmatrix;	                           
-extern short*		blockmaplump;	                                    
+extern byte*		rejectmatrix;
+extern short*		blockmaplump;
 extern short*		blockmap;
 extern int		bmapwidth;
-extern int		bmapheight;	               
+extern int		bmapheight;
 extern fixed_t		bmaporgx;
-extern fixed_t		bmaporgy;	                      
-extern mobj_t**		blocklinks;	                   
+extern fixed_t		bmaporgy;
+extern mobj_t**		blocklinks;
 
 
-
-  
-          
-  
 extern int		maxammo[NUMAMMO];
 extern int		clipammo[NUMAMMO];
 
@@ -288,10 +224,7 @@ P_DamageMobj
   int		damage );
 
 
-  
-         
-  
 #include "p_spec.h"
 
 
-#endif	              
+#endif
