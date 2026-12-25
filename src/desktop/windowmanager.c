@@ -768,6 +768,53 @@ void window_begin_resize(int mx, int my) {
     }
 }
 
+void window_move(int idx, int x, int y) {
+    if (idx < 0 || idx >= desktop.window_count) return;
+    window_t* w = &desktop.windows[idx];
+    int old_x = w->rect.x, old_y = w->rect.y;
+    int old_w = w->rect.width, old_h = w->rect.height;
+
+    int work_h = (int)screen_height - TASKBAR_HEIGHT;
+    if (y < 0) y = 0;
+    if (y > work_h - W98_BORDER_W - W98_TITLEBAR_H)
+        y = work_h - W98_BORDER_W - W98_TITLEBAR_H;
+    if (x > (int)screen_width - W98_CAPBTN_W)
+        x = (int)screen_width - W98_CAPBTN_W;
+    if (x < W98_CAPBTN_W - w->rect.width)
+        x = W98_CAPBTN_W - w->rect.width;
+    if (x == old_x && y == old_y) return;
+
+    w->rect.x = x;
+    w->rect.y = y;
+    window_update_client_rect(w);
+    w->needs_redraw = true;
+    desktop.dirty = true;
+    desktop_invalidate_rect(old_x, old_y, old_x + old_w, old_y + old_h);
+    desktop_invalidate_rect(x, y, x + w->rect.width, y + w->rect.height);
+}
+
+void window_resize(int idx, int width, int height) {
+    if (idx < 0 || idx >= desktop.window_count) return;
+    window_t* w = &desktop.windows[idx];
+    if (width < WINDOW_MIN_W) width = WINDOW_MIN_W;
+    if (height < WINDOW_MIN_H) height = WINDOW_MIN_H;
+    if (w->rect.x + width > (int)screen_width) width = (int)screen_width - w->rect.x;
+    if (w->rect.y + height > (int)screen_height - TASKBAR_HEIGHT)
+        height = (int)screen_height - TASKBAR_HEIGHT - w->rect.y;
+    if (width < WINDOW_MIN_W || height < WINDOW_MIN_H) return;
+    if (width == w->rect.width && height == w->rect.height) return;
+
+    int old_x = w->rect.x, old_y = w->rect.y;
+    int old_w = w->rect.width, old_h = w->rect.height;
+    w->rect.width = width;
+    w->rect.height = height;
+    window_update_client_rect(w);
+    w->needs_redraw = true;
+    desktop.dirty = true;
+    desktop_invalidate_rect(old_x, old_y, old_x + old_w, old_y + old_h);
+    desktop_invalidate_rect(old_x, old_y, old_x + width, old_y + height);
+}
+
 void window_drag_update(int mx, int my) {
     if (desktop_drag_window < 0 || desktop_drag_window >= desktop.window_count) {
         return;
