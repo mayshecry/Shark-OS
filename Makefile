@@ -1,8 +1,7 @@
 PREFIX = 
 CC = gcc
 HOSTCC ?= gcc
-# An explicit host interpreter also works when make inherits a broken PATH.
-PYTHON ?= $(if $(wildcard /usr/bin/python3),/usr/bin/python3,python3)
+PYTHON ?= python3
 AS = as
 OBJCOPY = $(PREFIX)objcopy
 
@@ -26,6 +25,14 @@ $(DIRS):
 
 plugins:
 	mkdir -p plugins
+
+build:
+	mkdir -p build
+
+EMBED_IMAGES ?=
+EMBEDDED_IMAGE_SOURCES = $(wildcard plugins/*/*.c)
+PLUGIN_BIN_INPUTS = python=plugins/python-interp.o doom=plugins/doom/doom_plugin.o flappybird=plugins/flappybird/flappybird_plugin.o pong=plugins/pong/pong_plugin.o smb=plugins/smb/smb_plugin.o gdash=plugins/geometrydash/geometrydash_plugin.o sharkcube=plugins/sharkcube/sharkcube.plg sharkcraft=plugins/sharkcraft/sharkcraft.plg fnaf=plugins/fnaf/fnaf.plg desktop_tool=plugins/desktop_tool/desktop_tool.o
+PLUGIN_BIN_OBJECTS = plugins/python-interp.o plugins/doom/doom_plugin.o plugins/flappybird/flappybird_plugin.o plugins/pong/pong_plugin.o plugins/smb/smb_plugin.o plugins/geometrydash/geometrydash_plugin.o plugins/sharkcube/sharkcube.plg plugins/sharkcraft/sharkcraft.plg plugins/fnaf/fnaf.plg plugins/desktop_tool/desktop_tool.o
 
 plugins/sharkcube:
 	mkdir -p plugins/sharkcube
@@ -313,6 +320,40 @@ plugins/fnaf/fnaf_plugin.o: plugins/fnaf/fnaf_plugin.c include/sharkapi.h includ
 plugins/fnaf/fnaf.plg: plugins/fnaf/fnaf_plugin.c include/sharkapi.h include/fnaf.h | plugins/fnaf
 	@printf "  CC  %s\n" "$<"; $(CC) -c plugins/fnaf/fnaf_plugin.c -o plugins/fnaf/fnaf.plg $(CFLAGS)
 
+
+lib/sharkapi_de.o: src/lib/sharkapi_de.c include/kernel.h include/desktop.h include/sharkapi.h include/sysinfo.h | lib
+	@printf "  CC  %s\n" "$<"; $(CC) -c $< -o $@ $(CFLAGS)
+
+lib/sharkapi_input.o: src/lib/sharkapi_input.c include/kernel.h include/sharkapi.h include/sysinfo.h | lib
+	@printf "  CC  %s\n" "$<"; $(CC) -c $< -o $@ $(CFLAGS)
+
+lib/sharkapi_images.o: src/lib/sharkapi_images.c include/kernel.h include/sharkapi.h include/sysinfo.h | lib
+	@printf "  CC  %s\n" "$<"; $(CC) -c $< -o $@ $(CFLAGS)
+
+lib/sysinfo.o: src/lib/sysinfo.c include/kernel.h include/ata.h include/plugin_manager.h include/store.h include/sysinfo.h | lib
+	@printf "  CC  %s\n" "$<"; $(CC) -c $< -o $@ $(CFLAGS)
+
+plugins/desktop_tool/desktop_tool.o: plugins/desktop_tool/desktop_tool.c include/sharkapi.h | plugins/desktop_tool
+	@printf "  CC  %s\n" "$<"; $(CC) -c $< -o $@ $(CFLAGS)
+
+plugins/desktop_tool/desktop_tool.plg: plugins/desktop_tool/desktop_tool.c include/sharkapi.h | plugins/desktop_tool
+	@printf "  CC  %s\n" "$<"; $(CC) -c $< -o $@ $(CFLAGS)
+
+plugins/desktop_tool:
+	mkdir -p plugins/desktop_tool
+
+build/embedded_images.c: FORCE tools/pack_images.py $(EMBEDDED_IMAGE_SOURCES) $(EMBED_IMAGES) Makefile | build host-python
+	"$(PYTHON)" tools/pack_images.py $@ $(EMBEDDED_IMAGE_SOURCES) $(EMBED_IMAGES)
+
+build/embedded_images.o: build/embedded_images.c include/sharkapi.h | build
+	@printf "  CC  %s\n" "$<"; $(CC) -c $< -o $@ $(CFLAGS)
+
+build/plugin_bins.c: FORCE tools/pack_plugin_bins.py $(PLUGIN_BIN_OBJECTS) Makefile | build host-python
+	"$(PYTHON)" tools/pack_plugin_bins.py $@ $(PLUGIN_BIN_INPUTS)
+
+build/plugin_bins.o: build/plugin_bins.c include/sysinfo.h | build
+	@printf "  CC  %s\n" "$<"; $(CC) -c $< -o $@ $(CFLAGS)
+
 DOOM_ENGINE_SOURCES = $(wildcard src/doom/engine/*.c)
 DOOM_ENGINE_OBJECTS = $(patsubst src/doom/engine/%.c,doom/engine/%.o,$(DOOM_ENGINE_SOURCES))
 DOOM_ENGINE_HEADERS = $(wildcard src/doom/engine/*.h)
@@ -377,13 +418,13 @@ shell/commands.o: src/cc/port.h src/cc/app.h
 sharkos.bin sharkos-uefi.bin: cc-build/native.o cc-build/driver.o cc-build/app.o Makefile boot.o arch/early.o arch/io.o arch/interrupts.o arch/cpu.o arch/mtrr.o drivers/keyboard.o drivers/pci.o \
              drivers/mouse.o drivers/rtc.o drivers/ahci.o drivers/ata.o drivers/audio/audio.o drivers/audio/mixer.o drivers/audio/ac97.o drivers/audio/hda.o drivers/audio/pcspkr.o drivers/audio/wav.o fs/fs.o fs/fat16.o fs/install.o fs/store.o ui/installer.o ui/terminal.o ui/ui.o ui/setup.o ui/fastfetch.o ui/mouse.o \
              shell/commands.o shell/spkg.o shell/main.o shell/lite.o \
-             lib/lib.o lib/globals.o lib/pmm.o lib/elf.o lib/sharkapi.o lib/plugin_manager.o \
-             plugins/python-interp.o plugins/doom/doom_plugin.o plugins/flappybird/flappybird_plugin.o plugins/pong/pong_plugin.o plugins/smb/smb_plugin.o plugins/geometrydash/geometrydash_plugin.o plugins/sharkcube/sharkcube_plugin.o plugins/sharkcraft/sharkcraft_plugin.o plugins/fnaf/fnaf_plugin.o sharkscript/shs.o $(DOOM_OBJECTS) flappybird/flappybird.o pong/pong.o smb/smb.o geometrydash/geometrydash.o fnaf/fnaf.o \
+             lib/lib.o lib/globals.o lib/pmm.o lib/elf.o lib/sharkapi.o lib/sharkapi_de.o lib/sharkapi_input.o lib/sharkapi_images.o lib/sysinfo.o lib/plugin_manager.o build/embedded_images.o build/plugin_bins.o \
+             plugins/python-interp.o plugins/doom/doom_plugin.o plugins/flappybird/flappybird_plugin.o plugins/pong/pong_plugin.o plugins/smb/smb_plugin.o plugins/geometrydash/geometrydash_plugin.o plugins/sharkcube/sharkcube_plugin.o plugins/sharkcraft/sharkcraft_plugin.o plugins/fnaf/fnaf_plugin.o plugins/desktop_tool/desktop_tool.o sharkscript/shs.o $(DOOM_OBJECTS) flappybird/flappybird.o pong/pong.o smb/smb.o geometrydash/geometrydash.o fnaf/fnaf.o \
              desktop/bootscreen.o desktop/windowmanager.o desktop/appwindows.o desktop/tiling.o desktop/startmenu.o desktop/desktop.o desktop/icons.o desktop/win98_widgets.o desktop/theme.o desktop/diskmgmt.o desktop/png.o desktop/gif.o desktop/jpeg.o desktop/webp.o browser/svg.o net/net.o net/r8169.o net/vnic.o net/firewall.o net/router.o net/router_http.o net/router_cli.o net/crypto.o net/tls.o \
              browser/html.o browser/css.o browser/layout.o browser/js.o browser/browser.o browser/font.o linker.ld
 	@printf "  LD  %s\n" "$@"; $(CC) $(if $(filter sharkos-uefi.bin,$@),-Xlinker --defsym=shark_load_base=0x1000000) -T linker.ld -o $@ $(LDFLAGS) cc-build/native.o cc-build/driver.o cc-build/app.o boot.o arch/early.o arch/io.o arch/interrupts.o arch/cpu.o arch/mtrr.o \
 		drivers/keyboard.o drivers/pci.o drivers/mouse.o drivers/rtc.o drivers/ahci.o drivers/ata.o drivers/audio/audio.o drivers/audio/mixer.o drivers/audio/ac97.o drivers/audio/hda.o drivers/audio/pcspkr.o drivers/audio/wav.o fs/fs.o fs/fat16.o fs/install.o fs/store.o ui/installer.o ui/terminal.o ui/ui.o ui/setup.o \
-		ui/fastfetch.o ui/mouse.o shell/commands.o shell/spkg.o shell/main.o shell/lite.o lib/lib.o lib/globals.o lib/pmm.o lib/elf.o lib/sharkapi.o lib/plugin_manager.o plugins/python-interp.o plugins/doom/doom_plugin.o plugins/flappybird/flappybird_plugin.o plugins/pong/pong_plugin.o plugins/smb/smb_plugin.o plugins/geometrydash/geometrydash_plugin.o plugins/sharkcube/sharkcube_plugin.o plugins/sharkcraft/sharkcraft_plugin.o plugins/fnaf/fnaf_plugin.o sharkscript/shs.o $(DOOM_OBJECTS) flappybird/flappybird.o pong/pong.o smb/smb.o geometrydash/geometrydash.o fnaf/fnaf.o \
+		ui/fastfetch.o ui/mouse.o shell/commands.o shell/spkg.o shell/main.o shell/lite.o lib/lib.o lib/globals.o lib/pmm.o lib/elf.o lib/sharkapi.o lib/sharkapi_de.o lib/sharkapi_input.o lib/sharkapi_images.o lib/sysinfo.o lib/plugin_manager.o build/embedded_images.o build/plugin_bins.o plugins/python-interp.o plugins/doom/doom_plugin.o plugins/flappybird/flappybird_plugin.o plugins/pong/pong_plugin.o plugins/smb/smb_plugin.o plugins/geometrydash/geometrydash_plugin.o plugins/sharkcube/sharkcube_plugin.o plugins/sharkcraft/sharkcraft_plugin.o plugins/fnaf/fnaf_plugin.o plugins/desktop_tool/desktop_tool.o sharkscript/shs.o $(DOOM_OBJECTS) flappybird/flappybird.o pong/pong.o smb/smb.o geometrydash/geometrydash.o fnaf/fnaf.o \
 		desktop/bootscreen.o desktop/windowmanager.o desktop/appwindows.o desktop/tiling.o desktop/startmenu.o desktop/desktop.o desktop/icons.o desktop/win98_widgets.o desktop/theme.o desktop/diskmgmt.o desktop/png.o desktop/gif.o desktop/jpeg.o desktop/webp.o browser/svg.o net/net.o net/r8169.o net/vnic.o net/firewall.o net/router.o net/router_http.o net/router_cli.o net/crypto.o net/tls.o \
 		browser/html.o browser/css.o browser/layout.o browser/js.o browser/browser.o browser/font.o -lgcc
 
@@ -451,7 +492,7 @@ sharkos-server.iso: tools/server_image.py tools/install_image.py sharkos-server-
 
 server: sharkos-server.iso.xz
 
-sharkos.iso: tools/pack_install_refs.py licenses/TinyCC-LGPL-2.1.txt licenses/musl-COPYRIGHT.txt tools/live_config.py tools/install_image.py Makefile sharkos.bin sharkos-uefi.bin limine.conf $(LIMINE_BIOS_ASSETS) $(LIMINE_UEFI_ASSETS) plugins/sharkcube/sharkcube.plg plugins/sharkcraft/sharkcraft.plg plugins/fnaf/fnaf.plg
+sharkos.iso: tools/pack_install_refs.py licenses/TinyCC-LGPL-2.1.txt licenses/musl-COPYRIGHT.txt tools/live_config.py tools/install_image.py Makefile sharkos.bin sharkos-uefi.bin limine.conf $(LIMINE_BIOS_ASSETS) $(LIMINE_UEFI_ASSETS) plugins/sharkcube/sharkcube.plg plugins/sharkcraft/sharkcraft.plg plugins/fnaf/fnaf.plg plugins/desktop_tool/desktop_tool.plg
 	mkdir -p isodir/boot/limine
 	mkdir -p isodir/boot
 	mkdir -p isodir/EFI/BOOT
@@ -480,6 +521,7 @@ sharkos.iso: tools/pack_install_refs.py licenses/TinyCC-LGPL-2.1.txt licenses/mu
 	cp plugins/sharkcube/sharkcube.plg isodir/System/Plugins/sharkcube.plg
 	cp plugins/sharkcraft/sharkcraft.plg isodir/System/Plugins/sharkcraft.plg
 	cp plugins/fnaf/fnaf.plg isodir/System/Plugins/fnaf.plg
+	cp plugins/desktop_tool/desktop_tool.plg isodir/System/Plugins/desktop_tool.plg
 	cp pc/9fc3fc59d52dc24748feb8836feded7e.png isodir/pc/
 	mkdir -p install-build
 	rm -f isodir/boot/install.pack.gz isodir/boot/install.pack isodir/boot/sharkos.bin
@@ -501,8 +543,8 @@ sharkos.iso: tools/pack_install_refs.py licenses/TinyCC-LGPL-2.1.txt licenses/mu
 
 clean:
 	@printf "[CLEAN] Removing generated build outputs\n"
-	rm -rf cc-build install-build-server install-build-server32 install-build isodir isodir-server isodir-server32 server server-build server32-build arch drivers fs ui shell lib sharkscript doom flappybird pong smb geometrydash fnaf desktop net browser
-	rm -f *.iso.xz *.iso.xz.tmp *.o sharkos-server-uefi.bin sharkos-uefi.bin sharkos.bin sharkos.iso sharkos-server.bin sharkos-server.iso sharkos-server32.bin sharkos-server32.iso sharkscript plugins/*.o plugins/flappybird/*.o plugins/pong/*.o plugins/smb/*.o plugins/geometrydash/*.o plugins/sharkcube/*.o plugins/sharkcube/*.plg plugins/sharkcraft/*.o plugins/sharkcraft/*.plg plugins/fnaf/*.o plugins/fnaf/*.plg
+	rm -rf build cc-build install-build-server install-build-server32 install-build isodir isodir-server isodir-server32 server server-build server32-build arch drivers fs ui shell lib sharkscript doom flappybird pong smb geometrydash fnaf desktop net browser
+	rm -f *.iso.xz *.iso.xz.tmp *.o sharkos-server-uefi.bin sharkos-uefi.bin sharkos.bin sharkos.iso sharkos-server.bin sharkos-server.iso sharkos-server32.bin sharkos-server32.iso sharkscript plugins/*.o plugins/flappybird/*.o plugins/pong/*.o plugins/smb/*.o plugins/geometrydash/*.o plugins/sharkcube/*.o plugins/sharkcube/*.plg plugins/sharkcraft/*.o plugins/sharkcraft/*.plg plugins/fnaf/*.o plugins/fnaf/*.plg plugins/desktop_tool/*.o plugins/desktop_tool/*.plg
 
 .PHONY: all clean server server32 $(DIRS)
 gcc-info:
@@ -572,6 +614,12 @@ test-installed-boot: sharkos.iso
 .PHONY: test-framebuffer test-installed-boot
 
 .PHONY: test-desktop-memory
+test-sharkapi: build/embedded_images.c build/plugin_bins.c
+	mkdir -p cc-build
+	$(HOSTCC) -std=gnu99 -fno-builtin -Iinclude tests/sharkapi_test.c src/lib/lib.c src/fs/fs.c src/lib/sysinfo.c src/lib/sharkapi_de.c src/lib/sharkapi_input.c src/lib/sharkapi_images.c build/embedded_images.c build/plugin_bins.c -o cc-build/test-sharkapi
+	cc-build/test-sharkapi
+
+.PHONY: test-sharkapi
 test-desktop-memory:
 	mkdir -p cc-build
 	$(HOSTCC) -O2 -Wall -Wextra tests/js_pool.c -o cc-build/test-js-pool
@@ -610,7 +658,8 @@ desktop/desktop.o: src/desktop/preferences.inc
 
 desktop/desktop.o: src/desktop/video.inc
 
-.PHONY: host-python host-limine
+.PHONY: host-python host-limine embedded-images FORCE
+embedded-images: build/embedded_images.c
 host-python:
 	@"$(PYTHON)" -c 'import sys; sys.exit(sys.version_info < (3, 8))' || { echo "Build needs host Python 3.8+. Install Python 3 or use make PYTHON=/absolute/path/to/python3" >&2; exit 1; }
 
