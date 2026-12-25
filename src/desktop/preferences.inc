@@ -1,4 +1,4 @@
-/* Versioned preferences kept inside the installed filesystem's checked snapshot. */
+
 struct optional_app { const char *pkg, *label; window_type_t type; };
 static const struct optional_app apps[] = {
     {"ide","Shark IDE",WINDOW_TYPE_NOTEPAD}, {"doom","Doom",WINDOW_TYPE_DOOM},
