@@ -10,6 +10,9 @@ tools/__pycache__/
 *.plg
 *.elf
 
+build/
+desktop/
+doom/
 cc-build/
 install-build/
 
