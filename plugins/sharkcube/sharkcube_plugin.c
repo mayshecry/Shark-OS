@@ -9,9 +9,7 @@ plugin_info_t sharkcube_plugin_info = {
     .major = 1, .minor = 0
 };
 
-                                                                           
-                                                                           
-                                       
+
 #define RW 480
 #define RH 300
 #define FP 1024
@@ -95,8 +93,8 @@ static point2 project(vec3 v, int w, int h) {
     return p;
 }
 static vec3 transform(int x,int y,int z) {
-                                                                          
-                                                                               
+
+
     int cy=cube_yaw&255, cp=cube_pitch&255;
     int rx=(x*cs[cy]+z*sn[cy])/FP;
     int rz=(-x*sn[cy]+z*cs[cy])/FP;
@@ -127,7 +125,7 @@ static void frame(int ox,int oy,int w,int h) {
         else pixels[y*RW+x]=0xFF252A2B;
         zbuf[y*RW+x]=0;
     }
-                                                                       
+
     for(int i=-7;i<=7;i++) {
         int bx=RW/2 + i*(RW/14);
         raster_line(RW/2,horizon,bx,RH-1,0xFF46525A);
@@ -136,8 +134,8 @@ static void frame(int ox,int oy,int w,int h) {
         int gy=horizon+(RH-horizon)*k*k/64;
         raster_line(0,gy,RW-1,gy,0xFF46525A);
     }
-                                                                            
-                                                                                
+
+
     vec3 v[8];
     int xx[8]={-150,150,150,-150,-150,150,150,-150};
     int yy[8]={-150,-150,150,150,-150,-150,150,150};
@@ -147,7 +145,7 @@ static void frame(int ox,int oy,int w,int h) {
     const int faces[6][4]={{0,1,2,3},{5,4,7,6},{4,0,3,7},{1,5,6,2},{3,2,6,7},{4,5,1,0}};
     const uint32_t shades[6]={0xFF00E5D4,0xFF00A99C,0xFF20C8B7,0xFF55FFE9,0xFF168DFF,0xFF65C8FF};
     for(int f=0;f<6;f++){ int a=faces[f][0],b=faces[f][1],c=faces[f][2],d=faces[f][3]; tri(p[a],p[b],p[c],shades[f]); tri(p[a],p[c],p[d],shades[f]); }
-                                                                             
+
     for(int y=0;y<RH;y++) {
         int x=0, sy=oy+y*h/RH, ey=oy+(y+1)*h/RH;
         while(x<RW) {
@@ -180,7 +178,7 @@ int sharkcube_handle_mouse(int x,int y,int buttons) {
     int dx=x-mouse_last_x, dy=y-mouse_last_y;
     mouse_last_x=x; mouse_last_y=y;
     if (!dx && !dy) return 0;
-                                                                                  
+
     cube_yaw=(cube_yaw+dx)&255;
     cube_pitch=(cube_pitch+dy)&255;
     return 1;
@@ -199,7 +197,7 @@ int sharkcube_plugin_command(int argc, char **argv) {
     sharkapi_get_screen_size(&w,&h);
     if (w < 160 || h < 120) return 1;
     sharkcube_game_reset(); running=1;
-                                                                             
+
     for(int i=0;i<32 && sharkapi_getchar()!=0;i++) { }
     sharkapi_clear_screen();
     frame(0,0,w,h);
@@ -219,8 +217,7 @@ int sharkcube_plugin_command(int argc, char **argv) {
 }
 plugin_info_t *sharkcube_plugin_get_info(void) { return &sharkcube_plugin_info; }
 
-                                                                          
-                                                                                 
+
 #ifndef SHARKCUBE_BUILTIN
 int plugin_init_entry(void) { return sharkcube_plugin_init(); }
 void plugin_cleanup_entry(void) { sharkcube_plugin_cleanup(); }
