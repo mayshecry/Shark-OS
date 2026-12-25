@@ -615,7 +615,7 @@ static void server_nano(char* path) {
     server_editor_file = NULL;
 }
 
-/* Only the local serial/keyboard loop consumes the confirmation line. */
+
 static int pending_install = -1;
 static void install_progress(const char *stage, unsigned percent) {
     if (percent % 10) return;
