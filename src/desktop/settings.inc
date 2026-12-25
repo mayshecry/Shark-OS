@@ -1,4 +1,4 @@
-/* One layout for painting and hit testing, including small tiled windows. */
+
 static int prefpage,firstrow;static bool pref_held;
 static const char *const tabs[]={"Manager","Style","Backdrop","Video","System"};
 static const char *const titles[]={"Window manager","Desktop style","Desktop background","Display mode","System"};
