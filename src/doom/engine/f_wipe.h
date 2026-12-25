@@ -1,36 +1,16 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                                   
-   
 
 
 #ifndef __F_WIPE_H__
 #define __F_WIPE_H__
 
-  
-                                            
-  
 
 enum
 {
-                                                 
+
     wipe_ColorXForm,
-    
-                        
-    wipe_Melt,	
+
+
+    wipe_Melt,
 
     wipe_NUMWIPES
 };
