@@ -1,18 +1,4 @@
-  
-                                           
-                                        
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
+
 
 #include <stdio.h>
 
@@ -22,25 +8,19 @@
 #include "m_config.h"
 #include "m_misc.h"
 
-  
-                    
-  
 
 int key_right = KEY_RIGHTARROW;
 int key_left = KEY_LEFTARROW;
 int key_up = KEY_UPARROW;
-int key_down = KEY_DOWNARROW; 
+int key_down = KEY_DOWNARROW;
 int key_strafeleft = KEY_STRAFE_L;
 int key_straferight = KEY_STRAFE_R;
 int key_fire = KEY_FIRE;
 int key_use = KEY_USE;
 int key_strafe = KEY_RALT;
-int key_speed = KEY_RSHIFT; 
+int key_speed = KEY_RSHIFT;
 
-   
-                            
-  
- 
+
 int key_flyup = KEY_PGUP;
 int key_flydown = KEY_INS;
 int key_flycenter = KEY_HOME;
@@ -53,9 +33,6 @@ int key_invleft = '[';
 int key_invright = ']';
 int key_useartifact = KEY_ENTER;
 
-  
-                     
-  
 
 int key_jump = '/';
 
@@ -68,14 +45,6 @@ int key_arti_teleportother   = '7';
 int key_arti_egg             = '6';
 int key_arti_invulnerability = '5';
 
-  
-                      
-  
-                   
-  
-
-                                                                              
-                                                   
 
 int key_usehealth = 'h';
 int key_invquery  = 'q';
@@ -87,10 +56,6 @@ int key_invend    = KEY_END;
 int key_invuse    = KEY_ENTER;
 int key_invdrop   = KEY_BACKSPACE;
 
-
-  
-                 
-  
 
 int mousebfire = 0;
 int mousebstrafe = 1;
@@ -112,12 +77,10 @@ int key_pause = KEY_PAUSE;
 int key_demo_quit = 'q';
 int key_spy = KEY_F12;
 
-                         
 
 int key_multi_msg = 't';
 int key_multi_msgplayer[8];
 
-                         
 
 int key_weapon1 = '1';
 int key_weapon2 = '2';
@@ -130,7 +93,6 @@ int key_weapon8 = '8';
 int key_prevweapon = 0;
 int key_nextweapon = 0;
 
-                    
 
 int key_map_north     = KEY_UPARROW;
 int key_map_south     = KEY_DOWNARROW;
@@ -145,7 +107,6 @@ int key_map_grid      = 'g';
 int key_map_mark      = 'm';
 int key_map_clearmark = 'c';
 
-             
 
 int key_menu_activate  = KEY_ESCAPE;
 int key_menu_up        = KEY_UPARROW;
@@ -173,9 +134,6 @@ int key_menu_incscreen = KEY_EQUALS;
 int key_menu_decscreen = KEY_MINUS;
 int key_menu_screenshot = 0;
 
-  
-                    
-  
 
 int joybfire = 0;
 int joybstrafe = 1;
@@ -192,14 +150,9 @@ int joybnextweapon = -1;
 
 int joybmenu = -1;
 
-                                                                     
-                         
 
 int dclick_use = 1;
- 
-   
-                                                                    
-  
+
 
 void M_BindBaseControls(void)
 {
@@ -225,7 +178,6 @@ void M_BindBaseControls(void)
 
     M_BindVariable("joyb_menu_activate", &joybmenu);
 
-                                                           
 
     M_BindVariable("joyb_strafeleft",    &joybstrafeleft);
     M_BindVariable("joyb_straferight",   &joybstraferight);
@@ -271,10 +223,10 @@ void M_BindHexenControls(void)
 
 void M_BindStrifeControls(void)
 {
-                                                                    
+
     key_message_refresh = '/';
 
-                                                                            
+
     key_jump     = 'a';
     key_lookup   = KEY_PGUP;
     key_lookdown = KEY_PGDN;
@@ -287,7 +239,7 @@ void M_BindStrifeControls(void)
     M_BindVariable("key_invLeft",        &key_invleft);
     M_BindVariable("key_invRight",       &key_invright);
 
-                               
+
     M_BindVariable("key_useHealth",      &key_usehealth);
     M_BindVariable("key_invquery",       &key_invquery);
     M_BindVariable("key_mission",        &key_mission);
@@ -298,8 +250,7 @@ void M_BindStrifeControls(void)
     M_BindVariable("key_invUse",         &key_invuse);
     M_BindVariable("key_invDrop",        &key_invdrop);
 
-                                                                             
-                       
+
     M_BindVariable("mouseb_jump",        &mousebjump);
     M_BindVariable("joyb_jump",          &joybjump);
 }
@@ -374,8 +325,8 @@ void M_BindMenuControls(void)
 
 void M_BindChatControls(unsigned int num_players)
 {
-    char name[32];                                                          
-    unsigned int i;                                
+    char name[32];
+    unsigned int i;
 
     M_BindVariable("key_multi_msg",     &key_multi_msg);
 
@@ -386,13 +337,8 @@ void M_BindChatControls(unsigned int num_players)
     }
 }
 
-  
-                                                              
-                              
-  
 
 void M_ApplyPlatformDefaults(void)
 {
-                                                      
-}
 
+}
