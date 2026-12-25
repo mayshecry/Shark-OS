@@ -16,7 +16,7 @@ void pmm_allow_low_desktop(uintptr_t end){trusted_low_end=end;}
 static void pmm_add_region(uint64_t start, uint64_t end) {
     if (end <= start || pmm_region_count >= PMM_REGION_CAPACITY) return;
     uint64_t kernel_floor = (uint64_t)(uintptr_t)free_memory_start;
-    if(trusted_low_end && end<=trusted_low_end && start>=0x200000) { /* validated Multiboot RAM below ELF */ }
+    if(trusted_low_end && end<=trusted_low_end && start>=0x200000) {  }
     else if (start < kernel_floor) start = kernel_floor;
     start = (start + 15) & ~15ULL;
     end &= ~15ULL;
@@ -120,8 +120,7 @@ uintptr_t virt_to_phys(void* addr) {
     return (uintptr_t)addr;
 }
 
-/* Navigator leases from the high end; kmalloc continues at the low end.
- * Only these leases move region.end, and they are unwound in reverse order. */
+
 static struct {unsigned region;uint64_t old_end;} lease[4];
 static unsigned nlease;
 void *pmm_lease(size_t bytes){
@@ -139,8 +138,7 @@ void *pmm_lease(size_t bytes){
 void pmm_release_leases(void){while(nlease){--nlease;pmm_memory_region_t *r=pmm_regions+lease[nlease].region;
     pmm_free_bytes+=lease[nlease].old_end-r->end;r->end=lease[nlease].old_end;}pmm_activate_region(pmm_region_index);}
 
-/* Only the compositor owns this buffer. Grow it in place if possible; if a
- * later allocation intervened, return its old span as a separate free region. */
+
 void *pmm_shadow(size_t need){
     static uint8_t *base;static size_t cap;
     if(!need || need>(size_t)-16)return NULL;
@@ -158,8 +156,7 @@ void *pmm_shadow(size_t need){
     base=next;cap=need;return next;
 }
 
-/* Individually releasable UI caches. Reserve a return descriptor up front:
- * freeing a cache must work even if unrelated kmalloc/leases intervene. */
+
 #define CACHE_OWNERS 24
 static struct { uintptr_t addr; size_t size; unsigned slot; } owners[CACHE_OWNERS];
 static int has_lease(unsigned i) {
@@ -189,7 +186,7 @@ void pmm_cache_free(void *p) {
     if(k==CACHE_OWNERS)return;
     uint64_t a=owners[k].addr,b=a+owners[k].size;
     unsigned slot=owners[k].slot;pmm_free_bytes+=owners[k].size;owners[k].addr=0;
-    /* Never move a region's high end while a Navigator lease refers to it. */
+
     for(unsigned i=0;i<pmm_region_count;i++)if(i!=slot && !held_slot(i) && !has_lease(i) && pmm_regions[i].end==a){a=pmm_regions[i].start;pmm_regions[i]=(pmm_memory_region_t){0,0};break;}
     for(unsigned i=0;i<pmm_region_count;i++)if(i!=slot && pmm_regions[i].start==b){pmm_regions[i].start=a;pmm_activate_region(i);return;}
     pmm_regions[slot]=(pmm_memory_region_t){a,b};pmm_activate_region(slot);
