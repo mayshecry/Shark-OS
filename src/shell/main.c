@@ -1,4 +1,5 @@
 #include "kernel.h"
+#include "sysinfo.h"
 #include "desktop.h"
 #include "plugin_manager.h"
 #include "doom.h"
@@ -62,6 +63,7 @@ static void boot_trace(const char* stage) {
     serial_puts(" mem_mb=");
     serial_putdec((uint32_t)(total_system_memory >> 20));
     serial_puts("\n");
+    sysinfo_boot_stage(stage);
 }
 
 void kmain(uint32_t magic, struct multiboot_info* mb_info) {
@@ -90,9 +92,8 @@ void kmain(uint32_t magic, struct multiboot_info* mb_info) {
                 }
                 legacy_pos++;
             }
-                                                                               
-                                                                             
-                                                                             
+
+
             for (char* up = cmdline; *up; up++) {
                 if ((up == cmdline || up[-1] == ' ') && up[0] == 'u' && up[1] == 'r' && up[2] == 'l' && up[3] == '=') {
                     int o = 0;
@@ -162,8 +163,8 @@ void kmain(uint32_t magic, struct multiboot_info* mb_info) {
             end = limit;
         if (end > highest)
             highest = end;
-        /* Only explicit type-1 RAM. Keep low firmware memory, the loaded ELF,
-           boot modules and their bounding interval out of this extra range. */
+
+
         extern char _kernel_start[];
         if(bytes && end>0x200000 && begin<(uintptr_t)_kernel_start){
             uint64_t a=begin<0x200000?0x200000:begin,b=end<(uintptr_t)_kernel_start?end:(uintptr_t)_kernel_start;
@@ -208,12 +209,10 @@ void kmain(uint32_t magic, struct multiboot_info* mb_info) {
         lite_kmain();
     }
 
-                                                                      
-                                            
+
     if (kawaii_mode) theme_set(THEME_ID_KAWAII);
 
-                                                                    
-                                                                 
+
     boot_trace("boot screen begin");
     boot_screen_show();
     boot_trace("boot screen ready");
@@ -307,6 +306,7 @@ void kmain(uint32_t magic, struct multiboot_info* mb_info) {
     serial_puts(store_status());
     serial_puts("\n");
     boot_trace("filesystem initialization complete");
+    sysinfo_init();
     boot_screen_update("Initializing input devices...", 40);
 
     outb(0x21, inb(0x21) & ~0x04);
@@ -357,6 +357,10 @@ void kmain(uint32_t magic, struct multiboot_info* mb_info) {
     extern int fnaf_plugin_command(int argc, char** argv);
     int fnaf_id = plugin_register_builtin("fnaf", fnaf_plugin_init, fnaf_plugin_cleanup, fnaf_plugin_command);
     if(fnaf_id>=0) plugin_unload((uint32_t)fnaf_id);
+    extern int desktop_tool_init(void);
+    extern void desktop_tool_cleanup(void);
+    extern int desktop_tool_command(int argc, char** argv);
+    plugin_register_builtin("desktop_tool", desktop_tool_init, desktop_tool_cleanup, desktop_tool_command);
     plugin_register_builtin("ide", NULL, NULL, NULL);
     boot_trace("plugin initialization complete");
     boot_screen_update("Detecting hardware...", 70);
@@ -618,8 +622,7 @@ void kmain(uint32_t magic, struct multiboot_info* mb_info) {
 
         browser_tick();
 
-                                                                   
-                                                                       
+
         video_tick();
         diskmgmt_tick();
         static uint32_t prefs_tick;
