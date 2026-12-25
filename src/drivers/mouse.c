@@ -7,6 +7,8 @@ static int mouse_cycle = 0;
 static int mouse_packet_size = 3;
 static uint8_t mouse_packet[4];
 static int mouse_present = 0;
+extern void sharkapi_dispatch_mouse_event(int x, int y, int buttons, int wheel);
+bool mouse_device_present(void) { return mouse_present != 0; }
 
 void mouse_wait(void) {
     uint32_t timeout = 100000;
@@ -87,6 +89,8 @@ void mouse_handler(void) {
 
         mouse_state.x = mouse_cursor_x;
         mouse_state.y = mouse_cursor_y;
+        sharkapi_dispatch_mouse_event(mouse_state.x, mouse_state.y,
+                                      mouse_state.buttons, mouse_state.wheel);
 
         mouse_cycle = 0;
     }
