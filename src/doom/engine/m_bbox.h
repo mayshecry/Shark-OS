@@ -1,20 +1,3 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-          
-      
 
 
 #ifndef __M_BBOX__
@@ -25,16 +8,15 @@
 #include "m_fixed.h"
 
 
-                                   
 enum
 {
     BOXTOP,
     BOXBOTTOM,
     BOXLEFT,
     BOXRIGHT
-};	                   
+};
 
-                          
+
 void M_ClearBox (fixed_t*	box);
 
 void
