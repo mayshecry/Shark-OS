@@ -1,4 +1,4 @@
-/* JawsWM: floating desktop, clip, dock, and two-level root menu. */
+
 #include "jaws_tiles.inc"
 static bool jaws, nemo_tile=true, menu_up, menu_latch;
 static int menu_x,menu_y,branch=-1,subhit=-1,backdrop;
@@ -10,7 +10,7 @@ bool wm_menu_open(void){return jaws && menu_up;}
 const char *wm_status(void){return wm_message;}
 uint32_t wm_solid_color(void){return backdrops[backdrop<4?backdrop:0];}
 int wm_backdrop(void){return backdrop;}
-/* The dock owns the rightmost tile column, including while clients resize. */
+
 void wm_fit(window_t *w){
     if(!jaws || !w)return;int aw=(int)screen_width-64,ah=(int)screen_height;
     if(w->rect.width>aw)w->rect.width=aw;if(w->rect.height>ah)w->rect.height=ah;
