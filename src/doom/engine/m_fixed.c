@@ -1,21 +1,3 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                              
-  
-
 
 
 #include "stdlib.h"
@@ -26,10 +8,6 @@
 #include "m_fixed.h"
 
 
-
-
-                                       
-
 fixed_t
 FixedMul
 ( fixed_t	a,
@@ -38,11 +16,6 @@ FixedMul
     return ((int64_t) a * (int64_t) b) >> FRACBITS;
 }
 
-
-
-  
-                       
-  
 
 fixed_t FixedDiv(fixed_t a, fixed_t b)
 {
@@ -59,4 +32,3 @@ fixed_t FixedDiv(fixed_t a, fixed_t b)
 	return (fixed_t) result;
     }
 }
-
