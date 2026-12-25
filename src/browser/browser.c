@@ -531,7 +531,7 @@ static void extract_title(void) {
     }
 }
 
-/* Positions in the current layout: box index and UTF-8 byte offset. */
+
 static uint64_t sel_a,sel_b;static int selecting;
 static uint64_t textpos(unsigned box,unsigned off){return ((uint64_t)box<<32)|off;}
 static void selection_clear(void){sel_a=sel_b=0;selecting=0;}
@@ -673,9 +673,8 @@ static void parse_and_show(void) {
     if (brs.needs_layout) { extract_title(); set_window_title(); relayout_cheap(); }
     else { set_window_title(); }
     page_needs_js = 0;
-    /* noscript depends on the scripting setting, not on whether a script
-       succeeded in building a visible page. Never activate its redirects
-       as a fallback for unsupported JavaScript. */
+
+
     if (!br_js_disabled && !pending_nav && page_is_blank() && br_find_first(br_doc,"script")) {
         page_needs_js=1;
         br_js_console("JavaScript is on; this page requires browser features not supported yet.");
@@ -893,7 +892,7 @@ static int br_wrap_remote_content(int n){
 static int redirect_depth = 0;
 
 extern int br_js_acquire(void),br_layout_acquire(void),br_html_acquire(void),br_css_acquire(void);
-static int scratch; /* -1: no room; retry after closing and reopening */
+static int scratch;
 static int browser_acquire(void){
     if(!scratch){scratch=br_js_acquire() && br_layout_acquire() && br_css_acquire() && br_html_acquire()?1:-1;
         if(scratch<0)pmm_release_leases();}
@@ -2029,7 +2028,7 @@ static window_t* find_browser_window(void) {
 
 void browser_tick(void) {
     window_t* w = find_browser_window();
-    if (!w || scratch!=1)return; /* minimized is not closed */
+    if (!w || scratch!=1)return;
     if (brs.win != w) {
 
         if (brs.win && brs.history_len > 0) brs.win = w;
