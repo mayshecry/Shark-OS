@@ -1,21 +1,3 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                             
-                                         
-  
 
 
 #include <stdlib.h>
@@ -53,7 +35,7 @@
 
 #include "doomstat.h"
 
-        
+
 #include "sounds.h"
 
 #include "m_menu.h"
@@ -62,38 +44,35 @@
 extern patch_t*		hu_font[HU_FONTSIZE];
 extern boolean		message_dontfuckwithme;
 
-extern boolean		chat_on;		                   
+extern boolean		chat_on;
 
-  
-                   
-  
+
 int			mouseSensitivity = 5;
 
-                                             
-int			showMessages = 1;
-	
 
-                                                 
+int			showMessages = 1;
+
+
 int			detailLevel = 0;
 int			screenblocks = 10;
 
-                              
+
 int			screenSize;
 
-                                 
+
 int			quickSaveSlot;
 
-                             
+
 int			messageToPrint;
-                                     
+
 char*			messageString;
 
-                
+
 int			messx;
 int			messy;
 int			messageLastMenuActive;
 
-                                     
+
 boolean			messageNeedsInput;
 
 void    (*messageRoutine)(int response);
@@ -107,12 +86,12 @@ char gammamsg[5][26] =
     GAMMALVL4
 };
 
-                                                
-int			saveStringEnter;              
-int             	saveSlot;	                        
-int			saveCharIndex;	                           
-                                   
-char			saveOldString[SAVESTRINGSIZE];  
+
+int			saveStringEnter;
+int             	saveSlot;
+int			saveCharIndex;
+
+char			saveOldString[SAVESTRINGSIZE];
 
 boolean			inhelpscreens;
 boolean			menuactive;
@@ -125,54 +104,44 @@ char			savegamestrings[10][SAVESTRINGSIZE];
 
 char	endstring[160];
 
-                        
 
-  
-                
-  
 typedef struct
 {
-                                                
-    short	status;
-    
-    char	name[10];
-    
-                            
-                     
-                                        
-    void	(*routine)(int choice);
-    
-                     
-    char	alphaKey;			
-} menuitem_t;
 
+    short	status;
+
+    char	name[10];
+
+
+    void	(*routine)(int choice);
+
+
+    char	alphaKey;
+} menuitem_t;
 
 
 typedef struct menu_s
 {
-    short		numitems;	                  
-    struct menu_s*	prevMenu;	                
-    menuitem_t*		menuitems;	             
-    void		(*routine)();	               
+    short		numitems;
+    struct menu_s*	prevMenu;
+    menuitem_t*		menuitems;
+    void		(*routine)();
     short		x;
-    short		y;		              
-    short		lastOn;		                                
+    short		y;
+    short		lastOn;
 } menu_t;
 
-short		itemOn;			                        
-short		skullAnimCounter;	                          
-short		whichSkull;		                      
+short		itemOn;
+short		skullAnimCounter;
+short		whichSkull;
 
-                         
-                                                             
+
 char    *skullName[2] = {"M_SKULL1","M_SKULL2"};
 
-                  
-menu_t*	currentMenu;                          
 
-  
-             
-  
+menu_t*	currentMenu;
+
+
 void M_NewGame(int choice);
 void M_Episode(int choice);
 void M_ChooseSkill(int choice);
@@ -223,11 +192,6 @@ void M_StopMessage(void);
 void M_ClearMenus (void);
 
 
-
-
-  
-            
-  
 enum
 {
     newgame = 0,
@@ -245,7 +209,7 @@ menuitem_t MainMenu[]=
     {1,"M_OPTION",M_Options,'o'},
     {1,"M_LOADG",M_LoadGame,'l'},
     {1,"M_SAVEG",M_SaveGame,'s'},
-                                           
+
     {1,"M_RDTHIS",M_ReadThis,'r'},
     {1,"M_QUITG",M_QuitDOOM,'q'}
 };
@@ -261,9 +225,6 @@ menu_t  MainDef =
 };
 
 
-  
-                 
-  
 enum
 {
     ep1,
@@ -283,17 +244,15 @@ menuitem_t EpisodeMenu[]=
 
 menu_t  EpiDef =
 {
-    ep_end,		                  
-    &MainDef,		                
-    EpisodeMenu,	                
-    M_DrawEpisode,	                     
-    48,63,                    
-    ep1			         
+    ep_end,
+    &MainDef,
+    EpisodeMenu,
+    M_DrawEpisode,
+    48,63,
+    ep1
 };
 
-  
-           
-  
+
 enum
 {
     killthings,
@@ -315,19 +274,15 @@ menuitem_t NewGameMenu[]=
 
 menu_t  NewDef =
 {
-    newg_end,		                  
-    &EpiDef,		                
-    NewGameMenu,	                
-    M_DrawNewGame,	                     
-    48,63,                    
-    hurtme		         
+    newg_end,
+    &EpiDef,
+    NewGameMenu,
+    M_DrawNewGame,
+    48,63,
+    hurtme
 };
 
 
-
-  
-               
-  
 enum
 {
     endgame,
@@ -363,9 +318,7 @@ menu_t  OptionsDef =
     0
 };
 
-  
-                        
-  
+
 enum
 {
     rdthsempty1,
@@ -408,9 +361,7 @@ menu_t  ReadDef2 =
     0
 };
 
-  
-                    
-  
+
 enum
 {
     sfx_vol,
@@ -438,9 +389,7 @@ menu_t  SoundDef =
     0
 };
 
-  
-                 
-  
+
 enum
 {
     load1,
@@ -472,9 +421,7 @@ menu_t  LoadDef =
     0
 };
 
-  
-                 
-  
+
 menuitem_t SaveMenu[]=
 {
     {1,"", M_SaveSelect,'1'},
@@ -496,10 +443,6 @@ menu_t  SaveDef =
 };
 
 
-  
-                    
-                                            
-  
 void M_ReadSaveStrings(void)
 {
     FILE   *handle;
@@ -524,14 +467,11 @@ void M_ReadSaveStrings(void)
 }
 
 
-  
-                    
-  
 void M_DrawLoad(void)
 {
     int             i;
-	
-    V_DrawPatchDirect(72, 28, 
+
+    V_DrawPatchDirect(72, 28,
                       W_CacheLumpName(DEH_String("M_LOADG"), PU_CACHE));
 
     for (i = 0;i < load_end; i++)
@@ -542,17 +482,13 @@ void M_DrawLoad(void)
 }
 
 
-
-  
-                                           
-  
 void M_DrawSaveLoadBorder(int x,int y)
 {
     int             i;
-	
+
     V_DrawPatchDirect(x - 8, y + 7,
                       W_CacheLumpName(DEH_String("M_LSLEFT"), PU_CACHE));
-	
+
     for (i = 0;i < 24;i++)
     {
 	V_DrawPatchDirect(x, y + 7,
@@ -560,28 +496,22 @@ void M_DrawSaveLoadBorder(int x,int y)
 	x += 8;
     }
 
-    V_DrawPatchDirect(x, y + 7, 
+    V_DrawPatchDirect(x, y + 7,
                       W_CacheLumpName(DEH_String("M_LSRGHT"), PU_CACHE));
 }
 
 
-
-  
-                               
-  
 void M_LoadSelect(int choice)
 {
     char    name[256];
-	
+
     M_StringCopy(name, P_SaveGameFile(choice), sizeof(name));
 
     G_LoadGame (name);
     M_ClearMenus ();
 }
 
-  
-                          
-  
+
 void M_LoadGame (int choice)
 {
     if (netgame)
@@ -589,26 +519,23 @@ void M_LoadGame (int choice)
 	M_StartMessage(DEH_String(LOADNET),NULL,false);
 	return;
     }
-	
+
     M_SetupNextMenu(&LoadDef);
     M_ReadSaveStrings();
 }
 
 
-  
-                     
-  
 void M_DrawSave(void)
 {
     int             i;
-	
+
     V_DrawPatchDirect(72, 28, W_CacheLumpName(DEH_String("M_SAVEG"), PU_CACHE));
     for (i = 0;i < load_end; i++)
     {
 	M_DrawSaveLoadBorder(LoadDef.x,LoadDef.y+LINEHEIGHT*i);
 	M_WriteText(LoadDef.x,LoadDef.y+LINEHEIGHT*i,savegamestrings[i]);
     }
-	
+
     if (saveStringEnter)
     {
 	i = M_StringWidth(savegamestrings[saveSlot]);
@@ -616,27 +543,23 @@ void M_DrawSave(void)
     }
 }
 
-  
-                                               
-  
+
 void M_DoSave(int slot)
 {
     G_SaveGame (slot,savegamestrings[slot]);
     M_ClearMenus ();
 
-                               
+
     if (quickSaveSlot == -2)
 	quickSaveSlot = slot;
 }
 
-  
-                                                         
-  
+
 void M_SaveSelect(int choice)
 {
-                                                
+
     saveStringEnter = 1;
-    
+
     saveSlot = choice;
     M_StringCopy(saveOldString,savegamestrings[choice], SAVESTRINGSIZE);
     if (!strcmp(savegamestrings[choice], EMPTYSTRING))
@@ -644,9 +567,7 @@ void M_SaveSelect(int choice)
     saveCharIndex = strlen(savegamestrings[choice]);
 }
 
-  
-                          
-  
+
 void M_SaveGame (int choice)
 {
     if (!usergame)
@@ -654,19 +575,15 @@ void M_SaveGame (int choice)
 	M_StartMessage(DEH_String(SAVEDEAD),NULL,false);
 	return;
     }
-	
+
     if (gamestate != GS_LEVEL)
 	return;
-	
+
     M_SetupNextMenu(&SaveDef);
     M_ReadSaveStrings();
 }
 
 
-
-  
-                   
-  
 char    tempstring[80];
 
 void M_QuickSaveResponse(int key)
@@ -688,13 +605,13 @@ void M_QuickSave(void)
 
     if (gamestate != GS_LEVEL)
 	return;
-	
+
     if (quickSaveSlot < 0)
     {
 	M_StartControlPanel();
 	M_ReadSaveStrings();
 	M_SetupNextMenu(&SaveDef);
-	quickSaveSlot = -2;	                           
+	quickSaveSlot = -2;
 	return;
     }
     DEH_snprintf(tempstring, 80, QSPROMPT, savegamestrings[quickSaveSlot]);
@@ -702,10 +619,6 @@ void M_QuickSave(void)
 }
 
 
-
-  
-              
-  
 void M_QuickLoadResponse(int key)
 {
     if (key == key_menu_confirm)
@@ -723,7 +636,7 @@ void M_QuickLoad(void)
 	M_StartMessage(DEH_String(QLOADNET),NULL,false);
 	return;
     }
-	
+
     if (quickSaveSlot < 0)
     {
 	M_StartMessage(DEH_String(QSAVESPOT),NULL,false);
@@ -734,20 +647,13 @@ void M_QuickLoad(void)
 }
 
 
-
-
-  
-                  
-                                       
-  
 void M_DrawReadThis1(void)
 {
     char *lumpname = "CREDIT";
     int skullx = 330, skully = 175;
 
     inhelpscreens = true;
-    
-                                                      
+
 
     switch (gameversion)
     {
@@ -759,7 +665,7 @@ void M_DrawReadThis1(void)
 
             if (gamemode == commercial)
             {
-                         
+
 
                 lumpname = "HELP";
 
@@ -768,9 +674,8 @@ void M_DrawReadThis1(void)
             }
             else
             {
-                         
-                                                            
-                
+
+
                 lumpname = "HELP2";
 
                 skullx = 280;
@@ -781,10 +686,6 @@ void M_DrawReadThis1(void)
         case exe_ultimate:
         case exe_chex:
 
-                                                     
-
-                                                                            
-                             
 
             lumpname = "HELP1";
 
@@ -793,7 +694,6 @@ void M_DrawReadThis1(void)
         case exe_final:
         case exe_final2:
 
-                                                 
 
             lumpname = "HELP";
 
@@ -805,7 +705,7 @@ void M_DrawReadThis1(void)
     }
 
     lumpname = DEH_String(lumpname);
-    
+
     V_DrawPatchDirect (0, 0, W_CacheLumpName(lumpname, PU_CACHE));
 
     ReadDef1.x = skullx;
@@ -813,24 +713,15 @@ void M_DrawReadThis1(void)
 }
 
 
-
-  
-                                          
-  
 void M_DrawReadThis2(void)
 {
     inhelpscreens = true;
 
-                                                    
-                                                             
 
     V_DrawPatchDirect(0, 0, W_CacheLumpName(DEH_String("HELP1"), PU_CACHE));
 }
 
 
-  
-                             
-  
 void M_DrawSound(void)
 {
     V_DrawPatchDirect (60, 38, W_CacheLumpName(DEH_String("M_SVOL"), PU_CACHE));
@@ -860,7 +751,7 @@ void M_SfxVol(int choice)
 	    sfxVolume++;
 	break;
     }
-	
+
     S_SetSfxVolume(sfxVolume * 8);
 }
 
@@ -877,16 +768,11 @@ void M_MusicVol(int choice)
 	    musicVolume++;
 	break;
     }
-	
+
     S_SetMusicVolume(musicVolume * 8);
 }
 
 
-
-
-  
-                 
-  
 void M_DrawMainMenu(void)
 {
     V_DrawPatchDirect(94, 2,
@@ -894,11 +780,6 @@ void M_DrawMainMenu(void)
 }
 
 
-
-
-  
-            
-  
 void M_DrawNewGame(void)
 {
     V_DrawPatchDirect(96, 14, W_CacheLumpName(DEH_String("M_NEWG"), PU_CACHE));
@@ -912,8 +793,7 @@ void M_NewGame(int choice)
 	M_StartMessage(DEH_String(NEWGAME),NULL,false);
 	return;
     }
-	
-                                                                     
+
 
     if (gamemode == commercial || gameversion == exe_chex)
 	M_SetupNextMenu(&NewDef);
@@ -922,9 +802,6 @@ void M_NewGame(int choice)
 }
 
 
-  
-                 
-  
 int     epi;
 
 void M_DrawEpisode(void)
@@ -936,7 +813,7 @@ void M_VerifyNightmare(int key)
 {
     if (key != key_menu_confirm)
 	return;
-		
+
     G_DeferedInitNew(nightmare,epi+1,1);
     M_ClearMenus ();
 }
@@ -948,7 +825,7 @@ void M_ChooseSkill(int choice)
 	M_StartMessage(DEH_String(NIGHTMARE),M_VerifyNightmare,true);
 	return;
     }
-	
+
     G_DeferedInitNew(choice,epi+1,1);
     M_ClearMenus ();
 }
@@ -963,7 +840,7 @@ void M_Episode(int choice)
 	return;
     }
 
-                          
+
     if ( (gamemode == registered)
 	 && (choice > 2))
     {
@@ -971,16 +848,12 @@ void M_Episode(int choice)
 	       "M_Episode: 4th episode requires UltimateDOOM\n");
       choice = 0;
     }
-	 
+
     epi = choice;
     M_SetupNextMenu(&NewDef);
 }
 
 
-
-  
-            
-  
 static char *detailNames[2] = {"M_GDHIGH","M_GDLOW"};
 static char *msgNames[2] = {"M_MSGOFF","M_MSGON"};
 
@@ -988,7 +861,7 @@ void M_DrawOptions(void)
 {
     V_DrawPatchDirect(108, 15, W_CacheLumpName(DEH_String("M_OPTTTL"),
                                                PU_CACHE));
-	
+
     V_DrawPatchDirect(OptionsDef.x + 175, OptionsDef.y + LINEHEIGHT * detail,
 		      W_CacheLumpName(DEH_String(detailNames[detailLevel]),
 			              PU_CACHE));
@@ -1010,16 +883,12 @@ void M_Options(int choice)
 }
 
 
-
-  
-                              
-  
 void M_ChangeMessages(int choice)
 {
-                                             
+
     choice = 0;
     showMessages = 1 - showMessages;
-	
+
     if (!showMessages)
 	players[consoleplayer].message = DEH_String(MSGOFF);
     else
@@ -1029,14 +898,11 @@ void M_ChangeMessages(int choice)
 }
 
 
-  
-            
-  
 void M_EndGameResponse(int key)
 {
     if (key != key_menu_confirm)
 	return;
-		
+
     currentMenu->lastOn = itemOn;
     M_ClearMenus ();
     D_StartTitle ();
@@ -1050,22 +916,17 @@ void M_EndGame(int choice)
 	S_StartSound(NULL,sfx_oof);
 	return;
     }
-	
+
     if (netgame)
     {
 	M_StartMessage(DEH_String(NETEND),NULL,false);
 	return;
     }
-	
+
     M_StartMessage(DEH_String(ENDGAME),M_EndGameResponse,true);
 }
 
 
-
-
-  
-             
-  
 void M_ReadThis(int choice)
 {
     choice = 0;
@@ -1074,8 +935,7 @@ void M_ReadThis(int choice)
 
 void M_ReadThis2(int choice)
 {
-                                                 
-                              
+
 
     if (gameversion <= exe_doom_1_9 && gamemode != commercial)
     {
@@ -1084,7 +944,7 @@ void M_ReadThis2(int choice)
     }
     else
     {
-                         
+
 
         M_FinishReadThis(0);
     }
@@ -1097,11 +957,6 @@ void M_FinishReadThis(int choice)
 }
 
 
-
-
-  
-             
-  
 int     quitsounds[8] =
 {
     sfx_pldeth,
@@ -1127,7 +982,6 @@ int     quitsounds2[8] =
 };
 
 
-
 void M_QuitResponse(int key)
 {
     if (key != key_menu_confirm)
@@ -1150,14 +1004,14 @@ static char *M_SelectEndMessage(void)
 
     if (logical_gamemission == doom)
     {
-                 
+
 
         endmsg = doom1_endmsg;
     }
     else
     {
-                 
-        
+
+
         endmsg = doom2_endmsg;
     }
 
@@ -1172,8 +1026,6 @@ void M_QuitDOOM(int choice)
 
     M_StartMessage(endstring,M_QuitResponse,true);
 }
-
-
 
 
 void M_ChangeSensitivity(int choice)
@@ -1192,8 +1044,6 @@ void M_ChangeSensitivity(int choice)
 }
 
 
-
-
 void M_ChangeDetail(int choice)
 {
     choice = 0;
@@ -1206,8 +1056,6 @@ void M_ChangeDetail(int choice)
     else
 	players[consoleplayer].message = DEH_String(DETAILLO);
 }
-
-
 
 
 void M_SizeDisplay(int choice)
@@ -1229,17 +1077,12 @@ void M_SizeDisplay(int choice)
 	}
 	break;
     }
-	
+
 
     R_SetViewSize (screenblocks, detailLevel);
 }
 
 
-
-
-  
-                      
-  
 void
 M_DrawThermo
 ( int	x,
@@ -1265,13 +1108,12 @@ M_DrawThermo
 }
 
 
-
 void
 M_DrawEmptyCell
 ( menu_t*	menu,
   int		item )
 {
-    V_DrawPatchDirect(menu->x - 10, menu->y + item * LINEHEIGHT - 1, 
+    V_DrawPatchDirect(menu->x - 10, menu->y + item * LINEHEIGHT - 1,
                       W_CacheLumpName(DEH_String("M_CELL1"), PU_CACHE));
 }
 
@@ -1308,16 +1150,12 @@ void M_StopMessage(void)
 }
 
 
-
-  
-                                       
-  
 int M_StringWidth(char* string)
 {
     size_t             i;
     int             w = 0;
     int             c;
-	
+
     for (i = 0;i < strlen(string);i++)
     {
 	c = toupper(string[i]) - HU_FONTSTART;
@@ -1326,33 +1164,26 @@ int M_StringWidth(char* string)
 	else
 	    w += SHORT (hu_font[c]->width);
     }
-		
+
     return w;
 }
 
 
-
-  
-                                             
-  
 int M_StringHeight(char* string)
 {
     size_t             i;
     int             h;
     int             height = SHORT(hu_font[0]->height);
-	
+
     h = height;
     for (i = 0;i < strlen(string);i++)
 	if (string[i] == '\n')
 	    h += height;
-		
+
     return h;
 }
 
 
-  
-                                        
-  
 void
 M_WriteText
 ( int		x,
@@ -1364,12 +1195,12 @@ M_WriteText
     int		c;
     int		cx;
     int		cy;
-		
+
 
     ch = string;
     cx = x;
     cy = y;
-	
+
     while(1)
     {
 	c = *ch++;
@@ -1381,14 +1212,14 @@ M_WriteText
 	    cy += 12;
 	    continue;
 	}
-		
+
 	c = toupper(c) - HU_FONTSTART;
 	if (c < 0 || c>= HU_FONTSIZE)
 	{
 	    cx += 4;
 	    continue;
 	}
-		
+
 	w = SHORT (hu_font[c]->width);
 	if (cx+w > SCREENWIDTH)
 	    break;
@@ -1397,8 +1228,6 @@ M_WriteText
     }
 }
 
-                                                                        
-                                                             
 
 static boolean IsNullKey(int key)
 {
@@ -1406,13 +1235,7 @@ static boolean IsNullKey(int key)
         || key == KEY_SCRLCK || key == KEY_NUMLOCK;
 }
 
-  
-                
-  
 
-  
-              
-  
 boolean M_Responder (event_t* ev)
 {
     int             ch;
@@ -1425,8 +1248,6 @@ boolean M_Responder (event_t* ev)
     static  int     mousex = 0;
     static  int     lastx = 0;
 
-                                                                         
-                                        
 
     if (testcontrols)
     {
@@ -1441,11 +1262,10 @@ boolean M_Responder (event_t* ev)
         return false;
     }
 
-                                        
+
     if (ev->type == ev_quit)
     {
-                                                                       
-                                                      
+
 
         if (menuactive && messageToPrint && messageRoutine == M_QuitResponse)
         {
@@ -1460,11 +1280,10 @@ boolean M_Responder (event_t* ev)
         return true;
     }
 
-                                                               
-  
+
     ch = 0;
     key = -1;
-	
+
     if (ev->type == ev_joystick && joywait < I_GetTime())
     {
 	if (ev->data3 < 0)
@@ -1477,7 +1296,7 @@ boolean M_Responder (event_t* ev)
 	    key = key_menu_down;
 	    joywait = I_GetTime() + 5;
 	}
-		
+
 	if (ev->data2 < 0)
 	{
 	    key = key_menu_left;
@@ -1488,7 +1307,7 @@ boolean M_Responder (event_t* ev)
 	    key = key_menu_right;
 	    joywait = I_GetTime() + 2;
 	}
-		
+
 	if (ev->data1&1)
 	{
 	    key = key_menu_forward;
@@ -1522,7 +1341,7 @@ boolean M_Responder (event_t* ev)
 		mousewait = I_GetTime() + 5;
 		mousey = lasty += 30;
 	    }
-		
+
 	    mousex += ev->data2;
 	    if (mousex < lastx-30)
 	    {
@@ -1536,13 +1355,13 @@ boolean M_Responder (event_t* ev)
 		mousewait = I_GetTime() + 5;
 		mousex = lastx += 30;
 	    }
-		
+
 	    if (ev->data1&1)
 	    {
 		key = key_menu_forward;
 		mousewait = I_GetTime() + 15;
 	    }
-			
+
 	    if (ev->data1&2)
 	    {
 		key = key_menu_back;
@@ -1558,11 +1377,11 @@ boolean M_Responder (event_t* ev)
 	    }
 	}
     }
-    
+
     if (key == -1)
 	return false;
 
-                             
+
     if (saveStringEnter)
     {
 	switch(key)
@@ -1588,12 +1407,7 @@ boolean M_Responder (event_t* ev)
 	    break;
 
 	  default:
-                                   
-                                                                             
-                                                                          
-                                                                            
-                                                                             
-                                       
+
 
             if (vanilla_keyboard_mapping)
             {
@@ -1620,8 +1434,8 @@ boolean M_Responder (event_t* ev)
 	}
 	return true;
     }
-    
-                                                
+
+
     if (messageToPrint)
     {
 	if (messageNeedsInput)
@@ -1650,10 +1464,10 @@ boolean M_Responder (event_t* ev)
 	return true;
     }
 
-             
+
     if (!menuactive)
     {
-	if (key == key_menu_decscreen)                         
+	if (key == key_menu_decscreen)
         {
 	    if (automapactive || chat_on)
 		return false;
@@ -1661,7 +1475,7 @@ boolean M_Responder (event_t* ev)
 	    S_StartSound(NULL,sfx_stnmov);
 	    return true;
 	}
-        else if (key == key_menu_incscreen)                  
+        else if (key == key_menu_incscreen)
         {
 	    if (automapactive || chat_on)
 		return false;
@@ -1669,7 +1483,7 @@ boolean M_Responder (event_t* ev)
 	    S_StartSound(NULL,sfx_stnmov);
 	    return true;
 	}
-        else if (key == key_menu_help)                
+        else if (key == key_menu_help)
         {
 	    M_StartControlPanel ();
 
@@ -1682,21 +1496,21 @@ boolean M_Responder (event_t* ev)
 	    S_StartSound(NULL,sfx_swtchn);
 	    return true;
 	}
-        else if (key == key_menu_save)            
+        else if (key == key_menu_save)
         {
 	    M_StartControlPanel();
 	    S_StartSound(NULL,sfx_swtchn);
 	    M_SaveGame(0);
 	    return true;
         }
-        else if (key == key_menu_load)            
+        else if (key == key_menu_load)
         {
 	    M_StartControlPanel();
 	    S_StartSound(NULL,sfx_swtchn);
 	    M_LoadGame(0);
 	    return true;
         }
-        else if (key == key_menu_volume)                  
+        else if (key == key_menu_volume)
         {
 	    M_StartControlPanel ();
 	    currentMenu = &SoundDef;
@@ -1704,43 +1518,43 @@ boolean M_Responder (event_t* ev)
 	    S_StartSound(NULL,sfx_swtchn);
 	    return true;
 	}
-        else if (key == key_menu_detail)                   
+        else if (key == key_menu_detail)
         {
 	    M_ChangeDetail(0);
 	    S_StartSound(NULL,sfx_swtchn);
 	    return true;
         }
-        else if (key == key_menu_qsave)                
+        else if (key == key_menu_qsave)
         {
 	    S_StartSound(NULL,sfx_swtchn);
 	    M_QuickSave();
 	    return true;
         }
-        else if (key == key_menu_endgame)             
+        else if (key == key_menu_endgame)
         {
 	    S_StartSound(NULL,sfx_swtchn);
 	    M_EndGame(0);
 	    return true;
         }
-        else if (key == key_menu_messages)                   
+        else if (key == key_menu_messages)
         {
 	    M_ChangeMessages(0);
 	    S_StartSound(NULL,sfx_swtchn);
 	    return true;
         }
-        else if (key == key_menu_qload)                
+        else if (key == key_menu_qload)
         {
 	    S_StartSound(NULL,sfx_swtchn);
 	    M_QuickLoad();
 	    return true;
         }
-        else if (key == key_menu_quit)                 
+        else if (key == key_menu_quit)
         {
 	    S_StartSound(NULL,sfx_swtchn);
 	    M_QuitDOOM(0);
 	    return true;
         }
-        else if (key == key_menu_gamma)                   
+        else if (key == key_menu_gamma)
         {
 	    usegamma++;
 	    if (usegamma > 4)
@@ -1751,7 +1565,7 @@ boolean M_Responder (event_t* ev)
 	}
     }
 
-                   
+
     if (!menuactive)
     {
 	if (key == key_menu_activate)
@@ -1763,11 +1577,10 @@ boolean M_Responder (event_t* ev)
 	return false;
     }
 
-                              
 
     if (key == key_menu_down)
     {
-                                 
+
 
         do
 	{
@@ -1781,7 +1594,7 @@ boolean M_Responder (event_t* ev)
     }
     else if (key == key_menu_up)
     {
-                                        
+
 
 	do
 	{
@@ -1795,7 +1608,7 @@ boolean M_Responder (event_t* ev)
     }
     else if (key == key_menu_left)
     {
-                            
+
 
 	if (currentMenu->menuitems[itemOn].routine &&
 	    currentMenu->menuitems[itemOn].status == 2)
@@ -1807,7 +1620,7 @@ boolean M_Responder (event_t* ev)
     }
     else if (key == key_menu_right)
     {
-                             
+
 
 	if (currentMenu->menuitems[itemOn].routine &&
 	    currentMenu->menuitems[itemOn].status == 2)
@@ -1819,7 +1632,7 @@ boolean M_Responder (event_t* ev)
     }
     else if (key == key_menu_forward)
     {
-                             
+
 
 	if (currentMenu->menuitems[itemOn].routine &&
 	    currentMenu->menuitems[itemOn].status)
@@ -1827,7 +1640,7 @@ boolean M_Responder (event_t* ev)
 	    currentMenu->lastOn = itemOn;
 	    if (currentMenu->menuitems[itemOn].status == 2)
 	    {
-		currentMenu->menuitems[itemOn].routine(1);                    
+		currentMenu->menuitems[itemOn].routine(1);
 		S_StartSound(NULL,sfx_stnmov);
 	    }
 	    else
@@ -1840,7 +1653,7 @@ boolean M_Responder (event_t* ev)
     }
     else if (key == key_menu_activate)
     {
-                          
+
 
 	currentMenu->lastOn = itemOn;
 	M_ClearMenus ();
@@ -1849,7 +1662,7 @@ boolean M_Responder (event_t* ev)
     }
     else if (key == key_menu_back)
     {
-                                   
+
 
 	currentMenu->lastOn = itemOn;
 	if (currentMenu->prevMenu)
@@ -1861,9 +1674,6 @@ boolean M_Responder (event_t* ev)
 	return true;
     }
 
-                         
-                                                                          
-                                                          
 
     else if (ch != 0 || IsNullKey(key))
     {
@@ -1892,22 +1702,17 @@ boolean M_Responder (event_t* ev)
 }
 
 
-
-  
-                      
-  
 void M_StartControlPanel (void)
 {
-                                       
+
     if (menuactive)
 	return;
-    
+
     menuactive = 1;
-    currentMenu = &MainDef;               
-    itemOn = currentMenu->lastOn;         
+    currentMenu = &MainDef;
+    itemOn = currentMenu->lastOn;
 }
 
-                                                             
 
 #if 0
 static void M_DrawOPLDev(void)
@@ -1917,7 +1722,7 @@ static void M_DrawOPLDev(void)
     char *curr, *p;
     int line;
 
-                                                  
+
     curr = debug;
     line = 0;
 
@@ -1943,11 +1748,7 @@ static void M_DrawOPLDev(void)
 }
 #endif
 
-  
-           
-                                           
-                                  
-  
+
 void M_Drawer (void)
 {
     static short	x;
@@ -1959,8 +1760,8 @@ void M_Drawer (void)
     int			start;
 
     inhelpscreens = false;
-    
-                                                      
+
+
     if (messageToPrint)
     {
 	start = 0;
@@ -2000,18 +1801,14 @@ void M_Drawer (void)
 	return;
     }
 
-                 
-       
-                         
-       
 
     if (!menuactive)
 	return;
 
     if (currentMenu->routine)
-	currentMenu->routine();                             
-    
-                
+	currentMenu->routine();
+
+
     x = currentMenu->x;
     y = currentMenu->y;
     max = currentMenu->numitems;
@@ -2027,30 +1824,21 @@ void M_Drawer (void)
 	y += LINEHEIGHT;
     }
 
-    
-                 
+
     V_DrawPatchDirect(x + SKULLXOFF, currentMenu->y - 5 + itemOn*LINEHEIGHT,
 		      W_CacheLumpName(DEH_String(skullName[whichSkull]),
 				      PU_CACHE));
 }
 
 
-  
-               
-  
 void M_ClearMenus (void)
 {
     menuactive = 0;
-                                          
-                              
+
+
 }
 
 
-
-
-  
-                  
-  
 void M_SetupNextMenu(menu_t *menudef)
 {
     currentMenu = menudef;
@@ -2058,9 +1846,6 @@ void M_SetupNextMenu(menu_t *menudef)
 }
 
 
-  
-           
-  
 void M_Ticker (void)
 {
     if (--skullAnimCounter <= 0)
@@ -2071,9 +1856,6 @@ void M_Ticker (void)
 }
 
 
-  
-         
-  
 void M_Init (void)
 {
     currentMenu = &MainDef;
@@ -2087,39 +1869,32 @@ void M_Init (void)
     messageLastMenuActive = menuactive;
     quickSaveSlot = -1;
 
-                                                      
-                                        
 
-  
     switch ( gamemode )
     {
       case commercial:
-                                               
+
 	MainMenu[readthis] = MainMenu[quitdoom];
 	MainDef.numitems--;
 	MainDef.y += 8;
 	NewDef.prevMenu = &MainDef;
 	break;
       case shareware:
-	                               
-	                              
+
+
       case registered:
 	break;
       case retail:
-	               
+
       default:
 	break;
     }
 
-                                                                     
-                                                                     
-                                                                 
-                                 
+
     if (gameversion < exe_ultimate)
     {
 	EpiDef.numitems--;
     }
 
-                                          
-}
 
+}
