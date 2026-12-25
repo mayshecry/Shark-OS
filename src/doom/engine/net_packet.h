@@ -1,19 +1,4 @@
-  
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                              
-  
+
 
 #ifndef NET_PACKET_H
 #define NET_PACKET_H
@@ -40,5 +25,4 @@ void NET_WriteInt32(net_packet_t *packet, unsigned int i);
 
 void NET_WriteString(net_packet_t *packet, char *string);
 
-#endif                           
-
+#endif
