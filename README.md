@@ -16,7 +16,7 @@ SharkOS is an experimental operating system not a Linux distribution, and not an
 
 The project is designed to be hands-on and hackable. It deliberately keeps the shell, desktop, drivers and plugins in kernel space; this keeps the system architecture compact, but it also means a faulty pointer or plugin can crash the whole machine. **SharkOS is experimental and should not be used to store important data or exposed as a production server.**
 
-The desktop startup setup now offers **Install to disk** alongside the tiling selector. The desktop shell can compile and link C locally with **`cc hello.c`**, then run **`./hello`** (TinyCC). See the [installer and native compiler guide](docs/INSTALL-AND-CC.md) for disposable-disk testing, supported hardware and compiler limits.
+The desktop startup setup now offers **Install to disk** alongside the tiling selector. The desktop shell can compile and link C locally with **`cc hello.c`**, then run **`./hello`** (TinyCC). See the [SharkOS Handbook](handbook.html) for the complete guide to installation, compilers, drivers, plugins and Ring 0 design.
 
 ## At a glance
 
@@ -63,7 +63,7 @@ Exact command availability can differ between the desktop and server images; use
 
 ### Filesystem and storage
 
-Live sessions keep their working files in RAM. A desktop disk installed with the updated installer instead saves its file tree and window mode to a dedicated partition. Boot that disk without the ISO to skip setup. Hold **F2** and tap **G** to toggle tiling. Explorer opens text and images; Shark Navigator saves images to `/Downloads`. See the [storage and desktop guide](docs/INSTALL-AND-CC.md#files-explorer-and-image-downloads) for limits, shortcuts and recovery. Manually mounted FAT16 volumes still use the separate FAT driver and its existing write limits.
+Live sessions keep their working files in RAM. A desktop disk installed with the updated installer instead saves its file tree and window mode to a dedicated partition. Boot that disk without the ISO to skip setup. Hold **F2** and tap **G** to toggle tiling. Explorer opens text and images; Shark Navigator saves images to `/Downloads`. See the [SharkOS Handbook](handbook.html#desktop) for limits, shortcuts and recovery. Manually mounted FAT16 volumes still use the separate FAT driver and its existing write limits.
 
 ### Browser and networking
 
@@ -81,7 +81,7 @@ Try commands such as `audio status`, `audio test`, `audio tone 523 300`, or `aud
 
 ### Plugins, package manager and games
 
-Plugins are C/ELF modules that use the **SharkAPI** for services such as console I/O, memory, files, graphics, input, tasks and audio. The plugin manager and `spkg` provide discovery, installation, command dispatch and removal. Plugins run in Ring 0 in the kernel’s address space: only install or run code you trust.
+SharkAPI 2.0 adds a desktop environment API (including the active window), per-window framebuffer capture with BMP screenshots, an input-device API, and `include_image(path)` to embed images at build time. Plugins are C/ELF modules that use the **SharkAPI** for services such as console I/O, memory, files, graphics, input, tasks and audio. The plugin manager and `spkg` provide discovery, installation, command dispatch and removal. Plugins run in Ring 0 in the kernel’s address space: only install or run code you trust.
 
 The repository includes projects such as Doom, Flappy Bird, Pong, Super Mario Bros. 1-1, Geometry Dash, SharkCube, SharkCraft, FNAF and a Python interpreter plugin. Availability and installation state may vary by image/release. The website’s v4.2 overview also highlights SharkCraft LAN peer-to-peer multiplayer, including discovery, chat and usernames; check the [release notes](https://github.com/mayshecry/Shark-OS/releases) for the exact state of a feature in a particular build.
 
@@ -89,10 +89,7 @@ The repository includes projects such as Doom, Flappy Bird, Pong, Super Mario Br
 
 The separate server image boots to a framebuffer/serial text console rather than the desktop. It includes HTTP server management, a basic web root, SSH and SFTP support, and a router subsystem with DHCP, DNS forwarding/resolution, WAN management, NAT/port forwarding and a web management console. The server also provides firewall controls and a JSON management API.
 
-**Server safety and persistence:** the documented default SSH credentials are `root` / `root123`; change them before connecting the server to any untrusted network. Website files and credentials are RAM-backed and lost on reboot. HTTP is plaintext, and this experimental server is not a hardened production system. Review the router and firewall documentation before using those components:
-
-- [`docs/SHARKOS-ROUTER.md`](docs/SHARKOS-ROUTER.md)
-- [`docs/SHARKOS-FIREWALL.md`](docs/SHARKOS-FIREWALL.md)
+**Server safety and persistence:** the documented default SSH credentials are `root` / `root123`; change them before connecting the server to any untrusted network. Website files and credentials are RAM-backed and lost on reboot. HTTP is plaintext, and this experimental server is not a hardened production system. Review the [Server Edition, Router &amp; Firewall chapter](handbook.html#server) before using those components.
 
 ## How SharkOS works
 
@@ -169,20 +166,20 @@ cd Shark-OS
 make
 ```
 
-The default `make` target builds the desktop ISO (`sharkos.iso`). The project also defines `make server` for the server image. The build uses freestanding x86-64 GCC flags and assembles/links the kernel before staging a hybrid ISO with Limine. Build targets and dependencies can evolve, so consult the `Makefile` and project docs if a command fails.
+The default `make` target builds the desktop ISO (`sharkos.iso`). The project also defines `make server` for the server image. The build uses freestanding x86-64 GCC flags and assembles/links the kernel before staging a hybrid ISO with Limine. Build targets and dependencies can evolve, so consult the `Makefile` and the [SharkOS Handbook](handbook.html) if a command fails.
 
 ## Repository map
 
 ```text
 .
 ├── assets/       # Project media
-├── docs/         # Architecture, router, firewall and feature documentation
 ├── include/      # Kernel and subsystem interfaces
 ├── limine/       # Limine boot files
 ├── plugins/      # Optional applications and games
 ├── src/          # Kernel, drivers, desktop, browser, networking and shell
 ├── tests/        # Host-side and subsystem tests
 ├── tools/        # Build helpers and test utilities
+├── handbook.html # The complete SharkOS Handbook (single HTML page)
 ├── Makefile
 └── boot.s        # Kernel entry assembly
 ```
@@ -207,32 +204,9 @@ qemu-system-x86_64 -cdrom sharkos.iso -serial stdio -display none
 
 ## Documentation and links
 
-- **Website:** [sharkos.lol](https://sharkos.lol)
-- **Source:** [github.com/mayshecry/Shark-OS](https://github.com/mayshecry/Shark-OS)
-- **Releases:** [GitHub Releases](https://github.com/mayshecry/Shark-OS/releases)
-- **Plugin system:** [`PLUGIN_SYSTEM.md`](PLUGIN_SYSTEM.md)
-- **Automatic plugin discovery:** [`PLUGIN_AUTO_DETECT.md`](PLUGIN_AUTO_DETECT.md)
-- **Router:** [`docs/SHARKOS-ROUTER.md`](docs/SHARKOS-ROUTER.md)
-- **Firewall:** [`docs/SHARKOS-FIREWALL.md`](docs/SHARKOS-FIREWALL.md)
+- **[Main page](index.html)** — the minimal sharkos.lol landing page
+- **[SharkOS Handbook](handbook.html)** — the complete 32-chapter manual with 6 reference appendices (command reference, SharkAPI function index, `/System` tree, kernel constants, glossary and symbol index). Covers bootloader internals, history, desktop, shell, kernel architecture, storage, real `/System` files, in-guest compiler, network stack, writing your own network driver, plugins and SharkAPI 2.0 (DE API, screenshots, input devices, `include_image`), server/router/firewall, and why SharkOS runs in Ring 0. Includes full-text search, reading-path guidance, text-size controls and a print/PDF stylesheet.
 
 ## License
 
 SharkOS is distributed under the GNU General Public License, version 3.0. See [`LICENSE`](LICENSE) for the full license text.
-
-For installed desktop RAM measurements and the lower-memory BIOS guest test, see [Desktop memory](docs/DESKTOP-MEMORY.md).
-
-For Realtek gigabit Ethernet, RTL8821CE detection and the hardware test procedure, see [Realtek adapters](docs/REALTEK.md).
-
-Server images: see [CLI installation](docs/SERVER-INSTALL.md).
-
-V8: `make -j2 all server server32` produces three compact bootable ISOs and `.iso.xz` downloads. See [AHCI support and tests](docs/DISK-DETECTION.md).
-
-Desktop v9: [settings, optional apps, Explorer and clipboard](docs/DESKTOP-V9.md).
-
-Desktop v10: [selection shortcuts and live video settings](docs/SELECTION-VIDEO.md).
-
-Desktop v11: [NemoWM, JawsWM and the paged Settings panel](docs/WINDOW-MANAGERS.md).
-
-Desktop v12: [measured RAM use, minimum VM specs and reproducible tests](docs/MEMORY-V12.md).
-
-Desktop v12.1: [on-demand caches and JawsWM wallpapers](docs/PATCH-12.1.md).
