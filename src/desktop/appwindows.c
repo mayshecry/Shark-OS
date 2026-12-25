@@ -66,13 +66,13 @@ static window_t* term_current_win = NULL;
 static void term_cur_rows(int rows) { if (term_current) term_current->rows = rows; }
 static void term_cur_cols(int cols) { if (term_current) term_current->cols = cols; }
 
-int desktop_terminal_cols = 46;   
+int desktop_terminal_cols = 46;
 int desktop_terminal_rows = 10;
 
 static term_state_t* term_state(window_t* w) {
     if (!w) return NULL;
     if (!w->user_data) {
-        
+
         term_state_t* st = pmm_cache_alloc(sizeof(*st));
         if (!st) return NULL;
         char* raw = (char*)st;
@@ -85,7 +85,7 @@ static term_state_t* term_state(window_t* w) {
     return (term_state_t*)w->user_data;
 }
 
-static window_t* term_draw_window = NULL; 
+static window_t* term_draw_window = NULL;
 
 void terminal_release_window(window_t *w){
     if(term_current_win==w){term_current=NULL;term_current_win=NULL;}
@@ -126,7 +126,7 @@ int desktop_terminal_widen(int want_cols) {
     window_t* win = term_current ? term_current_win : term_draw_window;
     if (!win) return desktop_terminal_cols;
     if (want_cols > desktop_terminal_cols) {
-        int need_w = want_cols * TERM_CELL_W + 8 + 12 + 12; 
+        int need_w = want_cols * TERM_CELL_W + 8 + 12 + 12;
         int limit = (int)screen_width - win->rect.x - 8;
         int new_w = need_w;
         if (new_w > limit) new_w = limit;
@@ -148,7 +148,7 @@ void desktop_terminal_image_attach(int lines, int tail_lines, int cells, int siz
     term_state_t* st = term_current;
     if (!st) return;
     st->img_active = 1;
-    
+
     st->img_pending = 1;
     st->img_lines = lines;
     st->img_tail = tail_lines;
@@ -174,7 +174,6 @@ static void terminal_output_append(term_state_t* st, const char* text,
     if (len >= TERM_SCROLLBACK - 1) {
 
 
-
         int skip = len - (TERM_SCROLLBACK - 1);
         text += skip;
         if (colors) colors += skip;
@@ -198,9 +197,9 @@ static void terminal_output_append(term_state_t* st, const char* text,
     st->history_pos++;
     if (st->img_active) {
         if (st->img_pending) {
-            st->img_pending = 0; 
+            st->img_pending = 0;
         } else {
-            st->img_active = 0; 
+            st->img_active = 0;
         }
     }
 }
@@ -2019,8 +2018,7 @@ void app_window_draw_about(window_t* w) {
     w98_text("Created by Mayshecry", cx + cw / 2 - 66, cy + 128,
              W98_GRAYTEXT, W98_BTNFACE, 1, NULL);
 
-                                                                    
-                                                                  
+
     draw_shark_logo(cx + cw / 2, cy + 200, 46, W98_BTNDKSHADOW);
     draw_shark_logo(cx + cw / 2, cy + 200, 43, W98_LOGO);
 }
@@ -2149,7 +2147,7 @@ void app_window_keyboard_terminal(window_t* w, char c) {
         int a=st->anchor-st->output_len,b=st->end-st->output_len;if(a>b){int t=a;a=b;b=t;}
         if(b<=st->input_len){
             int old=st->input_len; kmemmove(st->input+a,st->input+b,old-b+1);st->input_len-=b-a;
-            /* Insert the replacement at the beginning of the selected span. */
+
             char ins[256];int n=0;if(c==22){for(const char *p=desktop_paste_text();*p && n<255-st->input_len;p++)if(*p>=32 && *p<127)ins[n++]=*p;}
             else if(c!='\b')ins[n++]=c;
             kmemmove(st->input+a+n,st->input+a,st->input_len-a+1);memcpy(st->input+a,ins,n);st->input_len+=n;
