@@ -1,19 +1,4 @@
-  
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                          
-  
+
 
 #ifndef __GUSCONF_H__
 #define __GUSCONF_H__
@@ -25,5 +10,4 @@ extern unsigned int gus_ram_kb;
 
 boolean GUS_WriteConfig(char *path);
 
-#endif                            
-
+#endif
