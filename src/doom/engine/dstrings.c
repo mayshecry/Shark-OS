@@ -1,21 +1,3 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                            
-   
-
 
 
 #include "dstrings.h"
@@ -34,7 +16,7 @@ char *doom1_endmsg[] =
 
 char *doom2_endmsg[] =
 {
-                         
+
   "are you sure you want to\nquit this great game?",
   "you want to quit?\nthen, thou hast lost an eighth!",
   "don't go now, there's a \ndimensional shambler waiting\nat the dos prompt!",
@@ -47,13 +29,12 @@ char *doom2_endmsg[] =
 
 #if 0
 
-                                                 
 
 char* endmsg[] =
 {
-          
+
   QUITMSG,
-               
+
   "fuck you, pussy!\nget the fuck out!",
   "you quit and i'll jizz\nin your cystholes!",
   "if you leave, i'll make\nthe lord drink my jizz.",
@@ -62,12 +43,8 @@ char* endmsg[] =
   "suck it down, asshole!\nyou're a fucking wimp!",
   "don't quit now! we're \nstill spending your money!",
 
-                                          
+
   "THIS IS NO MESSAGE!\nPage intentionally left blank."
 };
 
 #endif
-
-  
-
-
