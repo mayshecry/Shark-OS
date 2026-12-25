@@ -248,7 +248,6 @@ static void raster_fill(uint32_t color, int opacity, int evenodd) {
 }
 
 
-
 static int pts_n;
 static int sub_start[512];
 static int sub_closed[512];
