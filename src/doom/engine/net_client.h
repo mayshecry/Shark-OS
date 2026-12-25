@@ -1,18 +1,4 @@
-  
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-                      
-  
+
 
 #ifndef NET_CLIENT_H
 #define NET_CLIENT_H
@@ -49,4 +35,4 @@ extern unsigned int net_local_is_freedoom;
 
 extern boolean drone;
 
-#endif                           
+#endif
