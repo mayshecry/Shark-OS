@@ -10,7 +10,7 @@ static char token[33];
 static unsigned last_tile = 1;
 static int disk = -1, active = -1;
 static uint32_t start, generation, last_crc, last_size, tick;
-/* Common small snapshots never need to pin the entire 4 MiB bank. */
+
 static uint8_t sec[512], small[16384], *buf=small;
 static int ensure_room(uint32_t n,uint32_t preserve){
     if(n>CAP)return 0;
