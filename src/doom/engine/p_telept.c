@@ -1,22 +1,3 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                 
-  
-
-
 
 
 #include "doomdef.h"
@@ -27,17 +8,12 @@
 #include "p_local.h"
 
 
-        
 #include "sounds.h"
 
-         
+
 #include "r_state.h"
 
 
-
-  
-                
-  
 int
 EV_Teleport
 ( line_t*	line,
@@ -55,16 +31,15 @@ EV_Teleport
     fixed_t	oldy;
     fixed_t	oldz;
 
-                              
+
     if (thing->flags & MF_MISSILE)
-	return 0;		
+	return 0;
 
-                                          
-                                         
-    if (side == 1)		
-	return 0;	
 
-    
+    if (side == 1)
+	return 0;
+
+
     tag = line->tag;
     for (i = 0; i < numsectors; i++)
     {
@@ -75,32 +50,28 @@ EV_Teleport
 		 thinker != &thinkercap;
 		 thinker = thinker->next)
 	    {
-		             
+
 		if (thinker->function.acp1 != (actionf_p1)P_MobjThinker)
-		    continue;	
+		    continue;
 
 		m = (mobj_t *)thinker;
-		
-		                    
+
+
 		if (m->type != MT_TELEPORTMAN )
-		    continue;		
+		    continue;
 
 		sector = m->subsector->sector;
-		               
+
 		if (sector-sectors != i )
-		    continue;	
+		    continue;
 
 		oldx = thing->x;
 		oldy = thing->y;
 		oldz = thing->z;
-				
+
 		if (!P_TeleportMove (thing, m->x, m->y))
 		    return 0;
 
-                                                                        
-                                                                 
-                                                                    
-                                                                
 
                 if (gameversion != exe_final)
 		    thing->z = thing->floorz;
@@ -108,26 +79,25 @@ EV_Teleport
 		if (thing->player)
 		    thing->player->viewz = thing->z+thing->player->viewheight;
 
-		                                               
+
 		fog = P_SpawnMobj (oldx, oldy, oldz, MT_TFOG);
 		S_StartSound (fog, sfx_telept);
 		an = m->angle >> ANGLETOFINESHIFT;
 		fog = P_SpawnMobj (m->x+20*finecosine[an], m->y+20*finesine[an]
 				   , thing->z, MT_TFOG);
 
-		                     
+
 		S_StartSound (fog, sfx_telept);
-		
-		                       
+
+
 		if (thing->player)
-		    thing->reactiontime = 18;	
+		    thing->reactiontime = 18;
 
 		thing->angle = m->angle;
 		thing->momx = thing->momy = thing->momz = 0;
 		return 1;
-	    }	
+	    }
 	}
     }
     return 0;
 }
-
