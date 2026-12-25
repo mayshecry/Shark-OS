@@ -1,26 +1,7 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                             
-  
 
 
 #ifndef __R_SEGS__
 #define __R_SEGS__
-
-
 
 
 void
