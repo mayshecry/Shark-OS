@@ -116,7 +116,7 @@ void ata_number(uint64_t v,char *out){
     while(n)*out++=rev[--n];*out=0;
 }
 void ata_init(void) {
-    if (ahci_count) return; /* active port DMA state is boot-scoped */
+    if (ahci_count) return;
     ata_count=0; ahci_count=0;
     memset(ata_drives,0,sizeof ata_drives);
     unsigned channels=0,mass=0;
