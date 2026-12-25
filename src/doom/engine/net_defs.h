@@ -1,22 +1,7 @@
-  
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                              
-  
+
 
 #ifndef NET_DEFS_H
-#define NET_DEFS_H 
+#define NET_DEFS_H
 
 #include <stdio.h>
 
@@ -24,23 +9,15 @@
 #include "d_ticcmd.h"
 #include "sha1.h"
 
-                                                                        
-                                                                       
-                            
 
 #define MAXNETNODES 16
 
-                                                         
-                                                                         
-                                                            
 
 #define NET_MAXPLAYERS 8
 
-                                     
 
 #define MAXPLAYERNAME 30
 
-                                        
 
 #define BACKUPTICS 128
 
@@ -59,38 +36,29 @@ struct _net_packet_s
 
 struct _net_module_s
 {
-                                                 
+
 
     boolean (*InitClient)(void);
 
-                                                 
 
     boolean (*InitServer)(void);
 
-                    
 
     void (*SendPacket)(net_addr_t *addr, net_packet_t *packet);
 
-                                       
-      
-                                      
 
     boolean (*RecvPacket)(net_addr_t **addr, net_packet_t **packet);
 
-                                      
 
     void (*AddrToString)(net_addr_t *addr, char *buffer, int buffer_len);
 
-                                                 
 
     void (*FreeAddress)(net_addr_t *addr);
 
-                                          
 
     net_addr_t *(*ResolveAddress)(char *addr);
 };
 
-             
 
 struct _net_addr_s
 {
@@ -98,15 +66,12 @@ struct _net_addr_s
     void *handle;
 };
 
-                                                                    
 
 #define NET_MAGIC_NUMBER 3436803284U
 
-                                                                     
 
 #define NET_RELIABLE_PACKET (1 << 15)
 
-               
 
 typedef enum
 {
@@ -142,7 +107,6 @@ typedef enum
     NET_MASTER_PACKET_TYPE_SIGN_END_RESPONSE,
 } net_master_packet_type_t;
 
-                                                             
 
 typedef struct
 {
@@ -157,8 +121,6 @@ typedef struct
     int player_class;
 } net_connect_data_t;
 
-                                                                     
-                                                                
 
 typedef struct
 {
@@ -176,15 +138,12 @@ typedef struct
     int new_sync;
     int timelimit;
     int loadgame;
-    int random;                  
+    int random;
 
-                                                                   
-                     
 
     int num_players;
     int consoleplayer;
 
-                            
 
     int player_classes[NET_MAXPLAYERS];
 
@@ -205,9 +164,8 @@ typedef struct
     ticcmd_t cmd;
 } net_ticdiff_t;
 
-                                           
 
-typedef struct 
+typedef struct
 {
     signed int latency;
     unsigned int seq;
@@ -215,7 +173,6 @@ typedef struct
     net_ticdiff_t cmds[NET_MAXPLAYERS];
 } net_full_ticcmd_t;
 
-                                          
 
 typedef struct
 {
@@ -228,7 +185,6 @@ typedef struct
     char *description;
 } net_querydata_t;
 
-                                                               
 
 typedef struct
 {
@@ -245,4 +201,4 @@ typedef struct
     int is_freedoom;
 } net_waitdata_t;
 
-#endif                         
+#endif
