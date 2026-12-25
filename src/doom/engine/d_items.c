@@ -1,61 +1,32 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-  
 
 
-                                      
 #include "info.h"
 
 #include "d_items.h"
 
 
-  
-                               
-                                              
-  
-                 
-                        
-           
-             
-             
-                                       
-                           
-  
 weaponinfo_t	weaponinfo[NUMWEAPONS] =
 {
     {
-	       
+
 	am_noammo,
 	S_PUNCHUP,
 	S_PUNCHDOWN,
 	S_PUNCH,
 	S_PUNCH1,
 	S_NULL
-    },	
+    },
     {
-	         
+
 	am_clip,
 	S_PISTOLUP,
 	S_PISTOLDOWN,
 	S_PISTOL,
 	S_PISTOL1,
 	S_PISTOLFLASH
-    },	
+    },
     {
-	          
+
 	am_shell,
 	S_SGUNUP,
 	S_SGUNDOWN,
@@ -64,7 +35,7 @@ weaponinfo_t	weaponinfo[NUMWEAPONS] =
 	S_SGUNFLASH1
     },
     {
-	           
+
 	am_clip,
 	S_CHAINUP,
 	S_CHAINDOWN,
@@ -73,7 +44,7 @@ weaponinfo_t	weaponinfo[NUMWEAPONS] =
 	S_CHAINFLASH1
     },
     {
-	                   
+
 	am_misl,
 	S_MISSILEUP,
 	S_MISSILEDOWN,
@@ -82,7 +53,7 @@ weaponinfo_t	weaponinfo[NUMWEAPONS] =
 	S_MISSILEFLASH1
     },
     {
-	               
+
 	am_cell,
 	S_PLASMAUP,
 	S_PLASMADOWN,
@@ -91,7 +62,7 @@ weaponinfo_t	weaponinfo[NUMWEAPONS] =
 	S_PLASMAFLASH1
     },
     {
-	           
+
 	am_cell,
 	S_BFGUP,
 	S_BFGDOWN,
@@ -100,7 +71,7 @@ weaponinfo_t	weaponinfo[NUMWEAPONS] =
 	S_BFGFLASH1
     },
     {
-	           
+
 	am_noammo,
 	S_SAWUP,
 	S_SAWDOWN,
@@ -109,20 +80,12 @@ weaponinfo_t	weaponinfo[NUMWEAPONS] =
 	S_NULL
     },
     {
-	                
+
 	am_shell,
 	S_DSGUNUP,
 	S_DSGUNDOWN,
 	S_DSGUN,
 	S_DSGUN1,
 	S_DSGUNFLASH1
-    },	
+    },
 };
-
-
-
-
-
-
-
-
