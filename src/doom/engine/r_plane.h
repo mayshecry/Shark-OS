@@ -1,20 +1,3 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                             
-  
 
 
 #ifndef __R_PLANE__
@@ -24,8 +7,6 @@
 #include "r_data.h"
 
 
-
-                    
 extern  short*		lastopening;
 
 
@@ -70,7 +51,6 @@ R_CheckPlane
 ( visplane_t*	pl,
   int		start,
   int		stop );
-
 
 
 #endif
