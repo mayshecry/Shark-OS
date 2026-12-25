@@ -1,29 +1,9 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                 
-  
 
 
 #ifndef __P_SETUP__
 #define __P_SETUP__
 
 
-
-
-                                 
 void
 P_SetupLevel
 ( int		episode,
@@ -31,7 +11,7 @@ P_SetupLevel
   int		playermask,
   skill_t	skill);
 
-                          
+
 void P_Init (void);
 
 #endif
