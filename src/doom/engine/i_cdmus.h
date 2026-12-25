@@ -1,30 +1,15 @@
-  
-                                           
-                                        
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
 
-            
 
 #ifndef __ICDMUS__
 #define __ICDMUS__
 
-#define CDERR_NOTINSTALLED   10                        
-#define CDERR_NOAUDIOSUPPORT 11                                
-#define CDERR_NOAUDIOTRACKS  12                                  
-#define CDERR_BADDRIVE       20                    
-#define CDERR_BADTRACK       21                    
-#define CDERR_IOCTLBUFFMEM   22                                   
-#define CDERR_DEVREQBASE     100                        
+#define CDERR_NOTINSTALLED   10
+#define CDERR_NOAUDIOSUPPORT 11
+#define CDERR_NOAUDIOTRACKS  12
+#define CDERR_BADDRIVE       20
+#define CDERR_BADTRACK       21
+#define CDERR_IOCTLBUFFMEM   22
+#define CDERR_DEVREQBASE     100
 
 extern int cd_Error;
 
