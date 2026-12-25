@@ -5,8 +5,17 @@ static char key_buffer[256];
 static volatile int key_head = 0;
 static volatile int key_tail = 0;
 static uint8_t extended_scancode = 0;
+static bool keyboard_present = false;
+static volatile uint8_t keyboard_last_scancode = 0;
+static volatile uint8_t keyboard_last_key = 0;
 
 extern void sharkapi_dispatch_key_event(char key, uint8_t scancode);
+
+bool keyboard_device_present(void) { return keyboard_present; }
+void keyboard_last_event(uint8_t* scancode, uint8_t* key) {
+    if (scancode) *scancode = keyboard_last_scancode;
+    if (key) *key = keyboard_last_key;
+}
 
 static bool keyboard_wait_input_empty(void) {
     for (uint32_t i = 0; i < 100000; i++) {
@@ -30,6 +39,7 @@ void keyboard_init(void) {
         if (eflags & 0x200) asm volatile("sti");
         return;
     }
+    keyboard_present = true;
 
     if (keyboard_wait_input_empty()) outb(0x64, 0xAD);
     if (keyboard_wait_input_empty()) outb(0x64, 0x20);
@@ -81,6 +91,8 @@ void keyboard_handler(uint8_t scancode) {
     } else if (base < 128) {
         mapped = (char)keyboard_map[base];
     }
+    keyboard_last_scancode = scancode;
+    keyboard_last_key = (uint8_t)mapped;
     sharkapi_dispatch_key_event(mapped, scancode);
 
     if (scancode == 0x2A || scancode == 0x36) {
