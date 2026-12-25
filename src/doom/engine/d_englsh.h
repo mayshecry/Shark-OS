@@ -1,38 +1,13 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                   
-                                      
-  
+
 
 #ifndef __D_ENGLSH__
 #define __D_ENGLSH__
 
-  
-                                  
-  
 
-  
-           
-  
 #define D_DEVSTR	"Development mode ON.\n"
 #define D_CDROM	"CD-ROM Version: default.cfg from c:\\doomdata\n"
 
-  
-           
-  
+
 #define PRESSKEY 	"press a key."
 #define PRESSYN 	"press y or n."
 #define QUITMSG	"are you sure you want to\nquit this great game?"
@@ -71,9 +46,7 @@
 #define GAMMALVL4	"Gamma correction level 4"
 #define EMPTYSTRING	"empty slot"
 
-  
-            
-  
+
 #define GOTARMOR	"Picked up the armor."
 #define GOTMEGA	"Picked up the MegaArmor!"
 #define GOTHTHBONUS	"Picked up a health bonus."
@@ -116,9 +89,7 @@
 #define GOTSHOTGUN	"You got the shotgun!"
 #define GOTSHOTGUN2	"You got the super shotgun!"
 
-  
-            
-  
+
 #define PD_BLUEO	"You need a blue key to activate this object"
 #define PD_REDO	"You need a red key to activate this object"
 #define PD_YELLOWO	"You need a yellow key to activate this object"
@@ -126,14 +97,10 @@
 #define PD_REDK	"You need a red key to open this door"
 #define PD_YELLOWK	"You need a yellow key to open this door"
 
-  
-           
-  
+
 #define GGSAVED	"game saved."
 
-  
-             
-  
+
 #define HUSTR_MSGU	"[Message unsent]"
 
 #define HUSTR_E1M1	"E1M1: Hangar"
@@ -303,8 +270,6 @@
 
 #define HUSTR_MESSAGESENT	"[Message Sent]"
 
-                                                      
-                         
 
 #define HUSTR_PLRGREEN	"Green: "
 #define HUSTR_PLRINDIGO	"Indigo: "
@@ -316,9 +281,6 @@
 #define HUSTR_KEYBROWN	'b'
 #define HUSTR_KEYRED	'r'
 
-  
-           
-  
 
 #define AMSTR_FOLLOWON	"Follow Mode ON"
 #define AMSTR_FOLLOWOFF	"Follow Mode OFF"
@@ -329,9 +291,6 @@
 #define AMSTR_MARKEDSPOT	"Marked Spot"
 #define AMSTR_MARKSCLEARED	"All Marks Cleared"
 
-  
-             
-  
 
 #define STSTR_MUS		"Music Change"
 #define STSTR_NOMUS		"IMPOSSIBLE SELECTION"
@@ -350,9 +309,7 @@
 #define STSTR_CHOPPERS	"... doesn't suck - GM"
 #define STSTR_CLEV		"Changing Level..."
 
-  
-             
-  
+
 #define E1TEXT \
 "Once you beat the big badasses and\n"\
 "clean out the moon base you're supposed\n"\
@@ -430,8 +387,6 @@
 "next stop, hell on earth!"
 
 
-                           
-
 #define C1TEXT \
 "YOU HAVE ENTERED DEEPLY INTO THE INFESTED\n" \
 "STARPORT. BUT SOMETHING IS WRONG. THE\n" \
@@ -446,7 +401,6 @@
 "SWITCH WHICH HOLDS EARTH'S POPULATION\n" \
 "HOSTAGE."
 
-                            
 
 #define C2TEXT \
 "YOU HAVE WON! YOUR VICTORY HAS ENABLED\n" \
@@ -468,8 +422,6 @@
 "UP AND RETURN TO THE FRAY."
 
 
-                            
-
 #define C3TEXT \
 "YOU ARE AT THE CORRUPT HEART OF THE CITY,\n"\
 "SURROUNDED BY THE CORPSES OF YOUR ENEMIES.\n"\
@@ -481,8 +433,6 @@
 "OTHER SIDE. WHAT DO YOU CARE IF YOU'VE\n"\
 "GOT TO GO THROUGH HELL TO GET TO IT?"
 
-
-                            
 
 #define C4TEXT \
 "THE HORRENDOUS VISAGE OF THE BIGGEST\n"\
@@ -502,9 +452,6 @@
 "LOT MORE FUN THAN RUINING IT WAS.\n"
 
 
-
-                             
-
 #define C5TEXT \
 "CONGRATULATIONS, YOU'VE FOUND THE SECRET\n"\
 "LEVEL! LOOKS LIKE IT'S BEEN BUILT BY\n"\
@@ -513,15 +460,11 @@
 "WILL BE."
 
 
-                             
-
 #define C6TEXT \
 "CONGRATULATIONS, YOU'VE FOUND THE\n"\
 "SUPER SECRET LEVEL!  YOU'D BETTER\n"\
 "BLAZE THROUGH THIS ONE!\n"
 
-
-                
 
 #define P1TEXT  \
 "You gloat over the steaming carcass of the\n"\
@@ -538,8 +481,6 @@
 "Oh yes, keep living, too."
 
 
-               
-
 #define P2TEXT \
 "Even the deadly Arch-Vile labyrinth could\n"\
 "not stop you, and you've gotten to the\n"\
@@ -548,8 +489,6 @@
 "\n"\
 "You're good at that kind of thing."
 
-
-               
 
 #define P3TEXT \
 "You've bashed and battered your way into\n"\
@@ -563,7 +502,6 @@
 "get ready to give the bastard a little Hell\n"\
 "of your own making!"
 
-               
 
 #define P4TEXT \
 "The Gatekeeper's evil face is splattered\n"\
@@ -579,7 +517,6 @@
 "when you die, you'll need it for some\n"\
 "final cleaning-up ..."
 
-                
 
 #define P5TEXT \
 "You've found the second-hardest level we\n"\
@@ -587,7 +524,6 @@
 "two previous.  If not, be prepared to die\n"\
 "aplenty. For master marines only."
 
-                
 
 #define P6TEXT \
 "Betcha wondered just what WAS the hardest\n"\
@@ -667,10 +603,6 @@
 "the stomp of a cyberdemon's iron shoe."
 
 
-
-  
-                                    
-  
 #define CC_ZOMBIE	"ZOMBIEMAN"
 #define CC_SHOTGUN	"SHOTGUN GUY"
 #define CC_HEAVY	"HEAVY WEAPON DUDE"
