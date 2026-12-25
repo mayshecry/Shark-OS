@@ -1,4 +1,6 @@
 #include "kernel.h"
+extern void syscall_record(const char* call, const char* detail) __attribute__((weak));
+extern void syslog_write(const char* subsystem, const char* message) __attribute__((weak));
 #include "store.h"
 #include "sharkscript.h"
 #include "plugin_manager.h"
@@ -1962,14 +1964,10 @@ static void cmd_netstat(const char* args) {
     net_cmd_netstat();
 }
 
-                                                                          
-                                                                        
-                                                                           
-
 
 #include "audio.h"
 static void cmd_audio(const char* args){
-    char buf0[64];  
+    char buf0[64];
     if (strlen(args)==0 || strcmp(args,"status")==0){
         terminal_writestring("Audio backend: "); terminal_writestring((char*)audio_backend_name()); terminal_writestring("\n");
         terminal_writestring("Available: "); terminal_writestring(audio_available() ? "yes" : "no"); terminal_writestring("\n");
@@ -2026,7 +2024,7 @@ static void cmd_audio(const char* args){
         return;
     }
     if (strcmp(args,"test")==0){
-         
+
         int16_t* buf=(int16_t*)kmalloc(48000/2*4);
         if(!buf){ terminal_writestring("oom\n"); return; }
         int period=48000/440;
@@ -2213,13 +2211,6 @@ static void cmd_sharkfetch(const char* args) {
 #endif
 
 
-
-
-
-
-
-
-
 #define IMGFETCH_INFO_LINES 10
 
 
@@ -2227,7 +2218,7 @@ static void cmd_sharkfetch(const char* args) {
 
 static int fetch_visible_width(const char* text) {
     int width = 0;
-    int state = 0; 
+    int state = 0;
     for (int i = 0; text[i]; i++) {
         char c = text[i];
         if (state == 1) {
@@ -2273,7 +2264,7 @@ static void imgfetch_put_sgr(uint8_t fg, uint8_t bg) {
 
 static void imgfetch_draw_pixels(int x0, int y0, int size, int clipx0, int clipy0, int clipx1, int clipy1) {
     if (!lfbptr || size <= 0) return;
-    
+
     const imgfetch_pixel_t* source_art = &imgfetch_pixels[IMGFETCH_PIXEL_COUNT - 1];
     for (int i = 0; i < IMGFETCH_PIXEL_COUNT; i++) {
         if ((int)imgfetch_pixels[i].size >= size) { source_art = &imgfetch_pixels[i]; break; }
@@ -2283,7 +2274,7 @@ static void imgfetch_draw_pixels(int x0, int y0, int size, int clipx0, int clipy
     const uint8_t* end = source_art->rle + source_art->rle_len;
     const int source = (int)source_art->size;
     if (size == source) {
-        
+
         int y0c = clipy0 > y0 ? clipy0 : y0;
         int y1c = clipy1 < y0 + size ? clipy1 : y0 + size;
         int x0c = clipx0 > x0 ? clipx0 : x0;
@@ -2381,7 +2372,7 @@ static int imgfetch_pixel_show(char info[10][160], int info_width, int requested
     int available_rows = (int)term_max_row - start_row - 1;
     if (available_rows < 5) return 0;
 
-    
+
     int rows_wanted = IMGFETCH_INFO_LINES;
     if (requested > 0) rows_wanted = available_rows;
     if (rows_wanted > available_rows) rows_wanted = available_rows;
@@ -2397,7 +2388,7 @@ static int imgfetch_pixel_show(char info[10][160], int info_width, int requested
     int art_cols = (size + cell_w - 1) / cell_w;
     if (art_cols < 1) art_cols = 1;
     int art_rows = (size + cell_h - 1) / cell_h;
-    if (art_rows > available_rows) return 0; 
+    if (art_rows > available_rows) return 0;
 
     int info_top = (art_rows - 10) / 2;
     if (info_top < 0) info_top = 0;
@@ -2443,7 +2434,7 @@ static int imgfetch_window_show(char info[10][160], int info_width, int requeste
     int art_cols = art_rows * (IMGFETCH_WIN_CELL_H / IMGFETCH_WIN_CELL_W);
     int need_cols = art_cols + IMGFETCH_GAP_COLS + info_width;
 
-    
+
     desktop_terminal_widen(need_cols);
     cols = desktop_terminal_cols;
 
@@ -2460,7 +2451,7 @@ static int imgfetch_window_show(char info[10][160], int info_width, int requeste
         return 1;
     }
 
-    
+
     int wanted_rows = art_rows + IMGFETCH_INFO_LINES + 1;
     desktop_terminal_grow(wanted_rows);
     int avail = desktop_terminal_rows_available();
@@ -2516,7 +2507,7 @@ static void cmd_imgfetch(const char* args) {
     if (available_rows < 6) available_rows = 6;
 
 #ifndef SERVER_IMAGE
-    
+
     terminal_hot_clear();
     desktop_terminal_hot_set(0);
     if (imgfetch_window_show(info, info_width, requested)) return;
@@ -2528,7 +2519,7 @@ static void cmd_imgfetch(const char* args) {
     const imgfetch_art_t* art = NULL;
     int stacked = 0;
     if (requested > 0) {
-        
+
         for (int i = 0; i < IMGFETCH_ART_COUNT; i++) {
             if ((int)imgfetch_arts[i].cols <= requested) { art = &imgfetch_arts[i]; break; }
         }
@@ -2549,7 +2540,7 @@ static void cmd_imgfetch(const char* args) {
         }
         if (!art) art = width_fit;
         if (!art) {
-            
+
             stacked = 1;
             for (int i = 0; i < IMGFETCH_ART_COUNT; i++) {
                 if ((int)imgfetch_arts[i].cols <= columns) { art = &imgfetch_arts[i]; break; }
@@ -2648,18 +2639,6 @@ static void cmd_setup(const char* args) {
 #endif
 
 static void cmd_rtr(const char* args) { router_command(args); }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 static void cmd_fw(const char* args)  { fw_command(args); }
@@ -2786,6 +2765,8 @@ void execute_command(char* cmd) {
     }
 #endif
     if (strlen(cmd) == 0) return;
+    if (syscall_record) syscall_record("shell_command", cmd);
+    if (syslog_write) syslog_write("shell", cmd);
     uint8_t old_color = terminal_color;
     terminal_putchar('\n');
 
