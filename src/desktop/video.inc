@@ -1,4 +1,4 @@
-/* QEMU/Bochs stdvga, only when BAR0 is the framebuffer we actually booted on. */
+
 static const struct {unsigned x,y;const char *name;} modes[]={
  {800,600,"800x600"},{1024,768,"1024x768"},{1280,720,"1280x720"},{1600,900,"1600x900"},{1920,1080,"1920x1080"}};
 #define NMODES 5
@@ -16,7 +16,7 @@ static bool switch_mode(unsigned x,unsigned y){
     if(!dispi || x>1920 || y>1080 || !x || !y || x*y*4>vram)return false;
     unsigned ox=screen_width,oy=screen_height;mouse_restore_under_cursor();
     uint32_t *video_shadow=pmm_shadow((size_t)x*y*4);if(!video_shadow)return false;
-    /* The old framebuffer contents were copied when the buffer moved. */
+
     if(lfbptr!=hw_lfbptr)lfbptr=video_shadow;
     program(x,y);
     if(vread(1)!=x || vread(2)!=y || vread(3)!=32 || vread(6)!=x || !(vread(4)&1)){
