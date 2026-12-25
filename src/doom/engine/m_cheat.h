@@ -1,30 +1,8 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                       
-  
 
 
 #ifndef __M_CHEAT__
 #define __M_CHEAT__
 
-  
-                         
-  
-
-                    
 
 #define CHEAT(value, parameters) \
     { value, sizeof(value) - 1, parameters, 0, 0, "" }
@@ -34,13 +12,12 @@
 
 typedef struct
 {
-                              
+
 
     char sequence[MAX_CHEAT_LEN];
     size_t sequence_len;
     int parameter_chars;
 
-                                 
 
     size_t chars_read;
     int param_chars_read;
