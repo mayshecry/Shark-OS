@@ -92,8 +92,8 @@ const char *install_disk_confirmed(int idx, void (*progress)(const char *, unsig
     if (blocked) {
         if (!confirm_erase) return blocked;
         if (!confirm_erase(idx,blocked)) return "Cancelled. No data written.";
-        /* Invalidate a possible backup GPT header. Never touch another disk,
-           or claim success based on a write we could not read back. */
+
+
         if (d->sectors > sectors) {
             static const uint8_t zero[512];
             if (!ata_write_sectors(idx,d->sectors-1,1,zero) ||
@@ -119,7 +119,7 @@ const char *install_disk_confirmed(int idx, void (*progress)(const char *, unsig
     return "Installed. Remove the live media and boot the disk.";
 }
 
-/* Existing CLI/server callers keep blank-target-only policy. */
+
 const char *install_disk(int idx,void (*progress)(const char *,unsigned)) {
     return install_disk_confirmed(idx,progress,NULL);
 }
