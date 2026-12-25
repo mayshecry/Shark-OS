@@ -1,33 +1,4 @@
-                              
-                                                                      
-  
-                                               
-  
-                              
-  
-                                                                
-                                                                       
-                                                                    
-                                      
-  
-                                                           
-                                                                 
-                                                                
-                                               
-  
-                                                                    
-                                                                       
-   
 
-
-                 
-  
-         
-                                                      
-  
-                                                              
-                                                      
-   
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -49,15 +20,12 @@ void SHA1_Init(sha1_context_t *hd)
 }
 
 
-                 
-                                                            
-   
 static void Transform(sha1_context_t *hd, byte *data)
 {
     uint32_t a,b,c,d,e,tm;
     uint32_t x[16];
 
-                                           
+
     a = hd->h0;
     b = hd->h1;
     c = hd->h2;
@@ -183,7 +151,7 @@ static void Transform(sha1_context_t *hd, byte *data)
     R( c, d, e, a, b, F4, K4, M(78) );
     R( b, c, d, e, a, F4, K4, M(79) );
 
-                             
+
     hd->h0 += a;
     hd->h1 += b;
     hd->h2 += c;
@@ -192,14 +160,11 @@ static void Transform(sha1_context_t *hd, byte *data)
 }
 
 
-                                              
-                              
-   
 void SHA1_Update(sha1_context_t *hd, byte *inbuf, size_t inlen)
 {
     if (hd->count == 64)
     {
-                              
+
 	Transform(hd, hd->buf);
 	hd->count = 0;
 	hd->nblocks++;
@@ -228,13 +193,6 @@ void SHA1_Update(sha1_context_t *hd, byte *inbuf, size_t inlen)
 }
 
 
-                                                   
-                      
-                                                                  
-                                               
-                                             
-   
-
 void SHA1_Final(sha1_digest_t digest, sha1_context_t *hd)
 {
     uint32_t t, msb, lsb;
@@ -243,14 +201,14 @@ void SHA1_Final(sha1_digest_t digest, sha1_context_t *hd)
     SHA1_Update(hd, NULL, 0);            ;
 
     t = hd->nblocks;
-                                             
+
     lsb = t << 6;
     msb = t >> 26;
-                       
+
     t = lsb;
     if ((lsb += hd->count) < t)
 	msb++;
-                                           
+
     t = lsb;
     lsb <<= 3;
     msb <<= 3;
@@ -258,21 +216,21 @@ void SHA1_Final(sha1_digest_t digest, sha1_context_t *hd)
 
     if (hd->count < 56)
     {
-                         
-	hd->buf[hd->count++] = 0x80;          
+
+	hd->buf[hd->count++] = 0x80;
 	while (hd->count < 56)
-	    hd->buf[hd->count++] = 0;           
+	    hd->buf[hd->count++] = 0;
     }
     else
     {
-                                  
-	hd->buf[hd->count++] = 0x80;                    
+
+	hd->buf[hd->count++] = 0x80;
 	while (hd->count < 64)
 	    hd->buf[hd->count++] = 0;
 	SHA1_Update(hd, NULL, 0);             ;
-	memset(hd->buf, 0, 56 );                                  
+	memset(hd->buf, 0, 56 );
     }
-                                 
+
     hd->buf[56] = msb >> 24;
     hd->buf[57] = msb >> 16;
     hd->buf[58] = msb >>  8;
@@ -286,7 +244,7 @@ void SHA1_Final(sha1_digest_t digest, sha1_context_t *hd)
     p = hd->buf;
 #ifdef SYS_BIG_ENDIAN
 #define X(a) do { *(uint32_t*)p = hd->h##a ; p += 4; } while(0)
-#else                    
+#else
 #define X(a) do { *p++ = hd->h##a >> 24; *p++ = hd->h##a >> 16;	 \
 		      *p++ = hd->h##a >> 8; *p++ = hd->h##a; } while(0)
 #endif
@@ -316,4 +274,3 @@ void SHA1_UpdateString(sha1_context_t *context, char *str)
 {
     SHA1_Update(context, (byte *) str, strlen(str) + 1);
 }
-
