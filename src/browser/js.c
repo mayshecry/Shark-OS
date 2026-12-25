@@ -4198,7 +4198,6 @@ static void run_source(const char* src, int len, const char* origin) {
 void br_js_run_source(const char* src, int len, const char* origin) { run_source(src, len, origin); }
 
 
-
 static void run_scripts(br_node_t* n) {
     if (!n || br_stack_headroom() < BR_STACK_MIN) return;
     if (n->type == BR_NODE_ELEMENT && br_streq(n->tag,"noscript")) return;
