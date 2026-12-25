@@ -19,7 +19,6 @@ for entry in entries:
             entry += ' sharkfs=' + token
         else:
             entry += '\n    cmdline: sharkfs=' + token
-    # This kernel is linked at 16 MiB and boots with either firmware.
     config.append(entry.replace('boot():/boot/sharkos.bin', '$boot():/boot/sharkos-uefi.gz' if installer else 'boot():/boot/desktop.bin'))
 for path in ('limine.conf','limine.cfg','boot/limine.cfg','boot/limine/limine.conf','boot/limine/limine.cfg'):
     (dest / path).write_text('\n\n'.join(config) + '\n')
