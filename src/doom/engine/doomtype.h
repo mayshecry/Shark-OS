@@ -1,28 +1,7 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                                         
-                       
-      
 
 
 #ifndef __DOOMTYPE__
 #define __DOOMTYPE__
-
-                                                          
-                                                       
 
 
 #ifdef _MSC_VER
@@ -37,40 +16,24 @@
 #endif
 
 
-  
-                                                                        
-                                                                          
-                                                                      
-                                                                          
-                                                                          
-           
-  
-
 #ifdef __GNUC__
 #define PACKEDATTR __attribute__((packed))
 #else
 #define PACKEDATTR
 #endif
 
-                                                                  
-                                                               
-
-                                                                     
-                                                                
-                                                                
-                                                              
 
 #include <inttypes.h>
 
 #if defined(__cplusplus) || defined(__bool_true_false_are_defined)
 
-                                                                                 
+
 typedef unsigned int boolean;
 
 #else
 
-#ifndef __bool_true_false_are_defined 
-typedef enum 
+#ifndef __bool_true_false_are_defined
+typedef enum
 {
     false	= 0,
     true	= 1,
@@ -101,4 +64,3 @@ typedef uint8_t byte;
 #define arrlen(array) (sizeof(array) / sizeof(*array))
 
 #endif
-
