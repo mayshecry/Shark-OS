@@ -1,20 +1,3 @@
-  
-                                           
-                                      
-  
-                                                                
-                                                              
-                                                                 
-                                                         
-  
-                                                                  
-                                                                 
-                                                                
-                                               
-  
-               
-                                                
-  
 
 
 #ifndef __I_SWAP__
@@ -29,7 +12,7 @@
 #define SYS_LITTLE_ENDIAN
 
 
-#else              
+#else
 
 
 #if ( __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__ )
@@ -54,10 +37,9 @@ static inline unsigned long swapLE32(unsigned long val) {
 #endif
 
 
-                        
 #define doom_swap_s(x) \
         ((short int)((((unsigned short int)(x) & 0x00ff) << 8) | \
-                              (((unsigned short int)(x) & 0xff00) >> 8))) 
+                              (((unsigned short int)(x) & 0xff00) >> 8)))
 
 #if ( __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__ )
 #define doom_wtohs(x) doom_swap_s(x)
@@ -66,8 +48,7 @@ static inline unsigned long swapLE32(unsigned long val) {
 #endif
 
 
-#endif              
+#endif
 
 
 #endif
-
